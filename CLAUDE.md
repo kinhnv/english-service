@@ -28,7 +28,7 @@ DateTime convention: `DateTime` (not `DateTimeOffset`), stored as UTC+7: `DateTi
 
 Partial table replicas — only the id plus the columns this service needs; never write to them from endpoints:
 - consumes `my-assistant.knowledge-topic` → `KnowledgeTopics(Id, Title)` — TOEIC ↔ knowledge links, titles, validation. Backfill: MyAssistant `POST /api/knowledge/topics/republish`.
-- consumes `my-assistant.user` → `Users(Id, FirebaseUid, Email)` — ids match MyAssistant's. MyAssistant republishes all users on every startup. A Firebase account not yet replicated gets 401 (`CurrentUserService`).
+- consumes `user-service.user` (i3rothers/user-service) → `Users(Id, FirebaseUid, Email)` — ids shared by every service; user-service republishes all users on startup. A sign-in not replicated yet is resolved by calling user-service `GET /api/users/me` with the caller's token (`CurrentUserService`, `UserService:BaseUrl`), then stored in the replica.
 - produces `english.dictionary-quiz-session` (`Id, UserId, StartedAt, Score`) on quiz submit → MyAssistant's calendar Dictionary slots.
 
 `ReplicaConsumer` commits offsets only after saving. Kafka is off in Development (`Kafka:Enabled`).
@@ -36,4 +36,4 @@ Partial table replicas — only the id plus the columns this service needs; neve
 ## CI/CD
 
 `.github/workflows/main.yml`: PR → tests. Push to `main` → tests → Docker build `registry.i3rothers.io.vn/english-service` + gitops tag bump (`shared/servers-values.yaml`, app `english-service`) on the org self-hosted runner → tag `v<run_id>`. `[spec]` commits skip deploy.
-Config in K8s env: `ConnectionStrings__DefaultConnection`, `Kafka__Enabled`, `Kafka__BootstrapServers`, `Kafka__SchemaRegistryUrl`. Never commit secrets.
+Config in K8s env: `ConnectionStrings__DefaultConnection`, optional `UserService__BaseUrl` (default cluster DNS), `Kafka__Enabled`, `Kafka__BootstrapServers`, `Kafka__SchemaRegistryUrl`. Never commit secrets.

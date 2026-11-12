@@ -9,9 +9,9 @@ public class KafkaOptions
   public string SchemaRegistryUrl { get; set; } = string.Empty;
   public string GroupId { get; set; } = "english-service";
 
-  // Consumed (replicas of MyAssistant tables)
+  // Consumed (partial replicas of other services' tables)
   public string KnowledgeTopicName { get; set; } = "my-assistant.knowledge-topic";
-  public string UserTopicName { get; set; } = "my-assistant.user";
+  public string UserTopicName { get; set; } = "user-service.user";
 
   // Produced
   public string DictionaryQuizSessionTopicName { get; set; } = "english.dictionary-quiz-session";

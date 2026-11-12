@@ -57,6 +57,8 @@ public static class InfrastructureServiceExtensions
 
     services.AddHttpContextAccessor();
     services.AddScoped<ICurrentUserService, CurrentUserService>();
+    services.Configure<UserServiceOptions>(config.GetSection(UserServiceOptions.SectionName));
+    services.AddHttpClient<IUserServiceClient, UserServiceClient>(c => c.Timeout = TimeSpan.FromSeconds(10));
 
     services.Configure<KafkaOptions>(config.GetSection(KafkaOptions.SectionName));
     services.AddSingleton<IDictionaryQuizSessionPublisher, KafkaDictionaryQuizSessionPublisher>();

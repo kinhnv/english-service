@@ -9,7 +9,7 @@ using Microsoft.Extensions.Hosting;
 namespace EnglishService.Infrastructure.Kafka;
 
 /// <summary>
-/// Keeps the partial replicas of MyAssistant tables (Users: id/uid/email, KnowledgeTopics: id/title) in sync
+/// Keeps the partial replicas of other services' tables (user-service Users: id/uid/email, MyAssistant KnowledgeTopics: id/title) in sync
 /// from compacted Kafka topics. Offsets are committed only after the row is saved, so a crash replays.
 /// </summary>
 public sealed class ReplicaConsumer(IOptions<KafkaOptions> options, IServiceScopeFactory scopes, ILogger<ReplicaConsumer> logger)
@@ -82,14 +82,9 @@ public sealed class ReplicaConsumer(IOptions<KafkaOptions> options, IServiceScop
     await db.SaveChangesAsync(ct);
   }
 
-  /// <summary>Upsert, or delete when <paramref name="state"/> is null (tombstone).</summary>
+  /// <summary>Upsert; deletes (tombstones) are ignored — per-user rows reference it.</summary>
   public static async Task ApplyUserAsync(AppDbContext db, int id, UserState? state, CancellationToken ct)
   {
-    var userId = UserId.From(id);
-    var existing = await db.Users.FindAsync([userId], ct);
-    if (state is null) { if (existing is not null) db.Users.Remove(existing); }
-    else if (existing is null) db.Users.Add(new User(userId, state.FirebaseUid, state.Email));
-    else existing.Update(state.FirebaseUid, state.Email);
-    await db.SaveChangesAsync(ct);
+    if (state is not null) await Services.UserReplica.UpsertAsync(db, id, state.FirebaseUid, state.Email, ct);
   }
 }
