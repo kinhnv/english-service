@@ -1,0 +1,6 @@
+# Never send local dependency folders / build outputs to the Docker daemon
+**/node_modules
+**/bin
+**/obj
+.git
+

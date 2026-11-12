@@ -1,0 +1,8 @@
+bin/
+obj/
+*.db*
+.vs/
+.vscode/
+.idea/
+.DS_Store
+coverage/

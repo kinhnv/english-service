@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package myassistant.knowledge.v1;
+
+option csharp_namespace = "EnglishService.Infrastructure.Kafka.Protos";
+
+// Value of topic `my-assistant.knowledge-topic` (key = id as decimal string).
+// A null value (tombstone) means the KnowledgeTopic was deleted.
+message KnowledgeTopicState {
+  int32 id = 1;
+  string title = 2;
+  string content = 3;       // full markdown
+  optional int32 skill_id = 4;
+  string created_at = 5;    // UTC+7 wall clock, ISO-8601 without offset
+  string updated_at = 6;    // UTC+7 wall clock, ISO-8601 without offset
+}

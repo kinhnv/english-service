@@ -1,0 +1,66 @@
+# CI/CD for english-service.
+#
+# Pull requests: run tests.
+# Push to main: test → Docker image → gitops values (same pattern as i3rothers/my-assistant),
+#   then tag v<run id>. Commits whose message contains [spec] skip the deploy.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Image and gitops app are named after the repository. The registry is only reachable
+  # from the org self-hosted runner node.
+  APP_NAME: ${{ github.event.repository.name }}
+  IMAGE: registry.i3rothers.io.vn/${{ github.event.repository.name }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Not global-json-file: global.json pins a preview SDK with rollForward.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: bash scripts/check-vogen-pk-config.sh
+      - run: dotnet test tests/EnglishService.UnitTests/EnglishService.UnitTests.csproj --logger "console;verbosity=normal"
+
+  build:
+    needs: test
+    if: github.event_name != 'pull_request' && !contains(github.event.head_commit.message, '[spec]')
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker build -t "$IMAGE:${{ github.run_id }}" -f src/EnglishService.Web/Dockerfile .
+          docker push "$IMAGE:${{ github.run_id }}"
+          docker image rm "$IMAGE:${{ github.run_id }}"
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/bump-gitops-tag.sh "$APP_NAME" "${{ github.run_id }}"
+
+  tag:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git tag -a "v${{ github.run_id }}" -m "deploy: server"
+          git push origin "v${{ github.run_id }}"

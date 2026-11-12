@@ -1,0 +1,15 @@
+global using Xunit;
+global using NSubstitute;
+global using EnglishService.UseCases.Common;
+global using Shouldly;
+global using Ardalis.Result;
+global using Ardalis.SharedKernel;
+global using Ardalis.Specification;
+global using EnglishService.Core.UserAggregate;
+global using EnglishService.Core.ToeicAggregate;
+global using EnglishService.Core.ToeicAggregate.Specifications;
+global using EnglishService.Core.EnglishAggregate;
+global using EnglishService.Core.EnglishAggregate.Specifications;
+global using EnglishService.UseCases.Tags;
+global using EnglishService.UseCases.Toeic.Part1;
+global using EnglishService.UseCases.Toeic.Part7;

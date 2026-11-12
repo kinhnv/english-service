@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package myassistant.user.v1;
+
+option csharp_namespace = "EnglishService.Infrastructure.Kafka.Protos";
+
+// Value of topic `my-assistant.user` (compacted, key = id as decimal string).
+// Only the columns other services need to map a Firebase account to MyAssistant's user id.
+message UserState {
+  int32 id = 1;
+  string firebase_uid = 2;
+  string email = 3;
+}
