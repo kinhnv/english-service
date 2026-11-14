@@ -20,7 +20,7 @@ public class ListTagsQueryServiceTests
         var conversation = ToeicItem.Create(ToeicPart.Part3, new ToeicContent(null, "M: hi", null, null, null, [],
             Enumerable.Range(0, 3).Select(i => new ToeicQuestionContent($"q{i}", null, Answers(4))).ToList())).Value;
         conversation.SetTags([office.Id]);
-        var photo = ToeicItem.Create(ToeicPart.Part1, new ToeicContent(null, null, "img", null, null, [],
+        var photo = ToeicItem.Create(ToeicPart.Part1, new ToeicContent(null, null, new ToeicFile("image/png", [1]), null, null, [],
             [new ToeicQuestionContent(null, null, Answers(4))])).Value;
         photo.SetTags([office.Id]);
         db.ToeicItems.AddRange(conversation, photo);

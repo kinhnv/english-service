@@ -15,7 +15,11 @@ public record DictionaryWordDetailDto(
     int? RootWordId,
     DictionaryWordSummaryDto? RootWord,
     IReadOnlyList<DictionaryWordSummaryDto> DerivedWords,
-    IReadOnlyList<DictionaryWordTagDto> Tags);
+    IReadOnlyList<DictionaryWordTagDto> Tags,
+    IReadOnlyList<WordToeicQuestionDto> ToeicQuestions);
+
+/// <summary>A TOEIC question linked to the word (n-n): its part, item and text.</summary>
+public record WordToeicQuestionDto(int Part, int ItemId, int QuestionId, string? QuestionText);
 
 public record GetDictionaryWordQuery(DictionaryWordId Id) : IQuery<Result<DictionaryWordDetailDto>>;
 

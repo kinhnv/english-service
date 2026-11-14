@@ -96,6 +96,13 @@
               "text": "q0a3",
               "isCorrect": false
             }
+          ],
+          "words": [
+            {
+              "id": "#1",
+              "word": "office",
+              "wordType": "Noun"
+            }
           ]
         },
         {
@@ -123,7 +130,8 @@
               "text": "q1a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#3",
@@ -150,7 +158,8 @@
               "text": "q2a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#4",
@@ -177,7 +186,8 @@
               "text": "q3a3",
               "isCorrect": true
             }
-          ]
+          ],
+          "words": []
         }
       ],
       "knowledgeTopics": [
@@ -187,6 +197,16 @@
         }
       ]
     }
+  },
+  {
+    "step": "image-file",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "audio-file",
+    "status": 404,
+    "body": null
   },
   {
     "step": "tags-after-create",
@@ -200,6 +220,34 @@
         }
       ]
     }
+  },
+  {
+    "step": "word-links",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "word": "office",
+      "wordType": "Noun",
+      "pronunciation": null,
+      "vietnameseMeaning": "văn phòng",
+      "rootWordId": null,
+      "rootWord": null,
+      "derivedWords": [],
+      "tags": [],
+      "toeicQuestions": [
+        {
+          "part": 6,
+          "itemId": "#1",
+          "questionId": "#1",
+          "questionText": null
+        }
+      ]
+    }
+  },
+  {
+    "step": "create-unknown-word",
+    "status": 400,
+    "body": null
   },
   {
     "step": "update",
@@ -241,7 +289,8 @@
               "text": "u0a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#2",
@@ -268,7 +317,8 @@
               "text": "u1a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#3",
@@ -295,7 +345,8 @@
               "text": "u2a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#4",
@@ -322,11 +373,17 @@
               "text": "u3a3",
               "isCorrect": true
             }
-          ]
+          ],
+          "words": []
         }
       ],
       "knowledgeTopics": []
     }
+  },
+  {
+    "step": "audio-file-after-update",
+    "status": 404,
+    "body": null
   },
   {
     "step": "update-invalid",
@@ -389,7 +446,8 @@
                   "text": "i0a3",
                   "isCorrect": false
                 }
-              ]
+              ],
+              "words": []
             },
             {
               "id": "#2",
@@ -416,7 +474,8 @@
                   "text": "i1a3",
                   "isCorrect": false
                 }
-              ]
+              ],
+              "words": []
             },
             {
               "id": "#3",
@@ -443,7 +502,8 @@
                   "text": "i2a3",
                   "isCorrect": false
                 }
-              ]
+              ],
+              "words": []
             },
             {
               "id": "#4",
@@ -470,7 +530,8 @@
                   "text": "i3a3",
                   "isCorrect": true
                 }
-              ]
+              ],
+              "words": []
             }
           ],
           "knowledgeTopics": []

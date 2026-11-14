@@ -9,21 +9,24 @@ namespace EnglishService.Web.Toeic;
 public class Part1Request
 {
   public int Id { get; set; }
-  public string ImageUrl { get; set; } = string.Empty;
-  public string? AudioUrl { get; set; }
+  /// <summary>Data URL of the photograph (data:image/png;base64,…). Required on create; omitted on update keeps it.</summary>
+  public string? Image { get; set; }
+  /// <summary>Data URL of the audio file; omitted keeps the stored audio, <see cref="RemoveAudio"/> drops it.</summary>
+  public string? Audio { get; set; }
+  public bool RemoveAudio { get; set; }
   public string? Explanation { get; set; }
   public int[] TagIds { get; set; } = [];
   public int[] KnowledgeTopicIds { get; set; } = [];
+  public int[] WordIds { get; set; } = [];
   public List<AnswerIn> Answers { get; set; } = [];
 
-  public ToeicContent Content() => ToeicPart1.Content(ImageUrl, AudioUrl, Explanation, Answers);
-  public ToeicItemInput Input() => new(Content(), TagIds, KnowledgeTopicIds);
+  public ToeicItemInput Input() => new(ToeicPart1.Content(Image, Audio, Explanation, Answers, WordIds), TagIds, KnowledgeTopicIds, RemoveAudio);
 }
 
 public class Part1ImportItem
 {
-  public string ImageUrl { get; set; } = string.Empty;
-  public string? AudioUrl { get; set; }
+  public string? Image { get; set; }
+  public string? Audio { get; set; }
   public string? Explanation { get; set; }
   public string[] Tags { get; set; } = [];
   public List<AnswerIn> Answers { get; set; } = [];
@@ -35,8 +38,8 @@ public class Part1ImportRequest
   public List<Part1ImportItem> Questions { get; set; } = [];
 }
 
-public record Part1Summary(int Id, string? ImageUrl, string? AudioUrl, string? Explanation, IEnumerable<TagOut> Tags);
-public record Part1Detail(int Id, string? ImageUrl, string? AudioUrl, string? Explanation, IEnumerable<TagOut> Tags, IEnumerable<AnswerOut> Answers, IEnumerable<TopicOut> KnowledgeTopics);
+public record Part1Summary(int Id, bool HasImage, bool HasAudio, string? Explanation, IEnumerable<TagOut> Tags);
+public record Part1Detail(int Id, bool HasImage, bool HasAudio, string? Explanation, IEnumerable<TagOut> Tags, IEnumerable<AnswerOut> Answers, IEnumerable<WordOut> Words, IEnumerable<TopicOut> KnowledgeTopics);
 public record Part1ImportOut(int Imported, int Skipped, IEnumerable<ImportError> Errors);
 
 public static class ToeicPart1
@@ -44,11 +47,11 @@ public static class ToeicPart1
   public const string Path = "/api/toeic/toeic-question-part1s";
   public static readonly ToeicPart Part = ToeicPart.Part1;
 
-  public static ToeicContent Content(string? imageUrl, string? audioUrl, string? explanation, IEnumerable<AnswerIn> answers) =>
-    new(null, null, imageUrl, audioUrl, explanation, [], [new ToeicQuestionContent(null, null, ToeicHttp.Answers(answers))]);
+  public static ToeicContent Content(string? image, string? audio, string? explanation, IEnumerable<AnswerIn> answers, int[]? wordIds = null) =>
+    new(null, null, ToeicHttp.ParseFile(image), ToeicHttp.ParseFile(audio), explanation, [], [new ToeicQuestionContent(null, null, ToeicHttp.Answers(answers), wordIds)]);
 
   public static Part1Detail Detail(ToeicItemDto d) =>
-    new(d.Id, d.ImageUrl, d.AudioUrl, d.Explanation, ToeicHttp.Tags(d.Tags), ToeicHttp.Answers(d.Questions[0]), ToeicHttp.Topics(d));
+    new(d.Id, d.HasImage, d.HasAudio, d.Explanation, ToeicHttp.Tags(d.Tags), ToeicHttp.Answers(d.Questions[0]), ToeicHttp.Words(d.Questions[0]), ToeicHttp.Topics(d));
 }
 
 public class CreatePart1(IMediator m) : Endpoint<Part1Request, IResult>
@@ -79,7 +82,7 @@ public class ListPart1(IMediator m) : Endpoint<ToeicListRequest, IResult>
 {
   public override void Configure() { Get(ToeicPart1.Path); Tags("Toeic.Part1"); Summary(s => s.Summary = "List Part 1 questions (search, tags = all of, paged)"); }
   public override Task<IResult> ExecuteAsync(ToeicListRequest r, CancellationToken ct) =>
-    ToeicHttp.List(m, ToeicPart1.Part, r, s => new Part1Summary(s.Id, s.ImageUrl, s.AudioUrl, s.Explanation, ToeicHttp.Tags(s.Tags)), ct);
+    ToeicHttp.List(m, ToeicPart1.Part, r, s => new Part1Summary(s.Id, s.HasImage, s.HasAudio, s.Explanation, ToeicHttp.Tags(s.Tags)), ct);
 }
 
 public class ImportPart1(IMediator m) : Endpoint<Part1ImportRequest, IResult>
@@ -87,6 +90,6 @@ public class ImportPart1(IMediator m) : Endpoint<Part1ImportRequest, IResult>
   public override void Configure() { Post(ToeicPart1.Path + "/import"); Tags("Toeic.Part1"); Summary(s => s.Summary = "Import Part 1 questions"); }
   public override Task<IResult> ExecuteAsync(Part1ImportRequest r, CancellationToken ct) =>
     ToeicHttp.Import(m, ToeicPart1.Part,
-      r.Questions.Select(q => new ToeicImportItem(ToeicPart1.Content(q.ImageUrl, q.AudioUrl, q.Explanation, q.Answers), q.Tags, $"{q.ImageUrl} / {q.AudioUrl}")).ToList(),
+      r.Questions.Select(q => new ToeicImportItem(ToeicPart1.Content(q.Image, q.Audio, q.Explanation, q.Answers), q.Tags, q.Explanation ?? string.Empty)).ToList(),
       r.SkipErrors, "Question", x => new Part1ImportOut(x.Imported, x.Skipped, x.Errors), ct);
 }

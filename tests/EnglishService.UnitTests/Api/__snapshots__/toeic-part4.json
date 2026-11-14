@@ -13,7 +13,7 @@
       "items": [
         {
           "id": "#1",
-          "audioUrl": "https://aud/4.mp3",
+          "hasAudio": true,
           "talkTextPreview": "Welcome",
           "tags": [
             {
@@ -42,7 +42,7 @@
       "items": [
         {
           "id": "#1",
-          "audioUrl": "https://aud/4.mp3",
+          "hasAudio": true,
           "talkTextPreview": "Welcome",
           "tags": [
             {
@@ -61,7 +61,7 @@
     "status": 200,
     "body": {
       "id": "#1",
-      "audioUrl": "https://aud/4.mp3",
+      "hasAudio": true,
       "talkText": "Welcome",
       "explanation": "e",
       "tags": [
@@ -97,6 +97,13 @@
               "text": "q0a3",
               "isCorrect": false
             }
+          ],
+          "words": [
+            {
+              "id": "#1",
+              "word": "office",
+              "wordType": "Noun"
+            }
           ]
         },
         {
@@ -125,7 +132,8 @@
               "text": "q1a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#3",
@@ -153,7 +161,8 @@
               "text": "q2a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         }
       ],
       "knowledgeTopics": [
@@ -163,6 +172,16 @@
         }
       ]
     }
+  },
+  {
+    "step": "image-file",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "audio-file",
+    "status": 200,
+    "body": null
   },
   {
     "step": "tags-after-create",
@@ -178,6 +197,34 @@
     }
   },
   {
+    "step": "word-links",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "word": "office",
+      "wordType": "Noun",
+      "pronunciation": null,
+      "vietnameseMeaning": "văn phòng",
+      "rootWordId": null,
+      "rootWord": null,
+      "derivedWords": [],
+      "tags": [],
+      "toeicQuestions": [
+        {
+          "part": 4,
+          "itemId": "#1",
+          "questionId": "#1",
+          "questionText": "q0"
+        }
+      ]
+    }
+  },
+  {
+    "step": "create-unknown-word",
+    "status": 400,
+    "body": null
+  },
+  {
     "step": "update",
     "status": 200,
     "body": {}
@@ -187,7 +234,7 @@
     "status": 200,
     "body": {
       "id": "#1",
-      "audioUrl": null,
+      "hasAudio": true,
       "talkText": "edited",
       "explanation": null,
       "tags": [],
@@ -218,7 +265,8 @@
               "text": "u0a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#2",
@@ -246,7 +294,8 @@
               "text": "u1a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#3",
@@ -274,11 +323,17 @@
               "text": "u2a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         }
       ],
       "knowledgeTopics": []
     }
+  },
+  {
+    "step": "audio-file-after-update",
+    "status": 200,
+    "body": null
   },
   {
     "step": "update-invalid",
@@ -306,7 +361,7 @@
       "importedTalks": [
         {
           "id": "#1",
-          "audioUrl": null,
+          "hasAudio": false,
           "talkText": "imported",
           "explanation": "ie",
           "tags": [
@@ -342,7 +397,8 @@
                   "text": "i0a3",
                   "isCorrect": false
                 }
-              ]
+              ],
+              "words": []
             },
             {
               "id": "#2",
@@ -370,7 +426,8 @@
                   "text": "i1a3",
                   "isCorrect": false
                 }
-              ]
+              ],
+              "words": []
             },
             {
               "id": "#3",
@@ -398,7 +455,8 @@
                   "text": "i2a3",
                   "isCorrect": false
                 }
-              ]
+              ],
+              "words": []
             }
           ],
           "knowledgeTopics": []
@@ -413,14 +471,14 @@
       "items": [
         {
           "id": "#1",
-          "audioUrl": null,
+          "hasAudio": true,
           "talkTextPreview": "edited",
           "tags": [],
           "questionCount": 3
         },
         {
           "id": "#2",
-          "audioUrl": null,
+          "hasAudio": false,
           "talkTextPreview": "imported",
           "tags": [
             {
@@ -495,7 +553,7 @@
       "items": [
         {
           "id": "#2",
-          "audioUrl": null,
+          "hasAudio": false,
           "talkTextPreview": "imported",
           "tags": [],
           "questionCount": 3

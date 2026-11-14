@@ -56,10 +56,14 @@ public class ToeicApiContractTests : IDisposable
     private static object[] Ans(int n, int correct, string p = "a") =>
         Enumerable.Range(0, n).Select(i => (object)new { text = $"{p}{i}", isCorrect = i == correct }).ToArray();
 
-    private static object[] Qs(int n, bool withText = true, string p = "q") =>
+    private static object[] Qs(int n, bool withText = true, string p = "q", int word = 0) =>
         Enumerable.Range(0, n).Select(i => (object)(withText
-            ? new { orderIndex = i, questionText = $"{p}{i}", explanation = $"{p}e{i}", answers = Ans(4, i % 4, $"{p}{i}a") }
-            : new { orderIndex = i, explanation = $"{p}e{i}", answers = Ans(4, i % 4, $"{p}{i}a") })).ToArray();
+            ? new { orderIndex = i, questionText = $"{p}{i}", explanation = $"{p}e{i}", answers = Ans(4, i % 4, $"{p}{i}a"), wordIds = i == 0 && word > 0 ? new[] { word } : [] }
+            : new { orderIndex = i, explanation = $"{p}e{i}", answers = Ans(4, i % 4, $"{p}{i}a"), wordIds = i == 0 && word > 0 ? new[] { word } : [] })).ToArray();
+
+    private const string Mp3 = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA";
+
+    private static string Png(string variant) => $"data:image/png;base64,iVBORw0KGgo{variant}AAAA";
 
     private const string Blanks = "One _____ two _____ three _____ four _____ end.";
 
@@ -67,45 +71,45 @@ public class ToeicApiContractTests : IDisposable
 
     private record Scenario(string Path, object Create, object Update, object Invalid, object Import);
 
-    private static Scenario For(string part, int tag) => part switch
+    private static Scenario For(string part, int tag, int word) => part switch
     {
         "part1" => new("/api/toeic/toeic-question-part1s",
-            new { imageUrl = "https://img/1.png", audioUrl = "https://aud/1.mp3", explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, answers = Ans(4, 1) },
-            new { imageUrl = "https://img/2.png", audioUrl = (string?)null, explanation = "e2", tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(), answers = Ans(4, 3, "b") },
-            new { imageUrl = "https://img/2.png", answers = Ans(3, 0) },
+            new { image = Png("A"), audio = Mp3, explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, wordIds = new[] { word }, answers = Ans(4, 1) },
+            new { image = Png("B"), audio = (string?)null, explanation = "e2", tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(), answers = Ans(4, 3, "b") },
+            new { image = Png("B"), answers = Ans(3, 0) },
             new { skipErrors = true, questions = new object[] {
-                new { imageUrl = "https://img/i.png", audioUrl = "https://aud/i.mp3", explanation = "ie", tags = new[] { "Office", "NewTag" }, answers = Ans(4, 2, "i") },
-                new { imageUrl = "", answers = Ans(4, 0) } } }),
+                new { image = Png("C"), audio = Mp3, explanation = "ie", tags = new[] { "Office", "NewTag" }, answers = Ans(4, 2, "i") },
+                new { image = "", answers = Ans(4, 0) } } }),
         "part2" => new("/api/toeic/toeic-question-part2s",
-            new { questionText = "Where?", audioUrl = "https://aud/2.mp3", explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, answers = Ans(3, 0) },
-            new { questionText = "When?", audioUrl = (string?)null, explanation = (string?)null, tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(), answers = Ans(3, 2, "b") },
+            new { questionText = "Where?", audio = Mp3, explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, wordIds = new[] { word }, answers = Ans(3, 0) },
+            new { questionText = "When?", audio = (string?)null, explanation = (string?)null, tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(), answers = Ans(3, 2, "b") },
             new { questionText = "When?", answers = Ans(4, 0) },
             new { skipErrors = true, questions = new object[] {
                 new { questionText = "Imported?", explanation = "ie", tags = new[] { "Office" }, answers = Ans(3, 1, "i") },
                 new { questionText = "", answers = Ans(3, 0) } } }),
         "part3" => new("/api/toeic/toeic-conversation-part3s",
-            new { audioUrl = "https://aud/3.mp3", conversationText = "M: hi\nW: hello", explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, questions = Qs(3) },
-            new { audioUrl = (string?)null, conversationText = "edited", explanation = (string?)null, tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(), questions = Qs(3, true, "u") },
+            new { audio = Mp3, conversationText = "M: hi\nW: hello", explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, questions = Qs(3, word: word) },
+            new { audio = (string?)null, conversationText = "edited", explanation = (string?)null, tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(), questions = Qs(3, true, "u") },
             new { conversationText = "x", questions = Qs(2) },
             new { skipErrors = true, conversations = new object[] {
                 new { conversationText = "imported", explanation = "ie", tags = new[] { "Office" }, questions = Qs(3, true, "i") },
                 new { conversationText = "", questions = Qs(3) } } }),
         "part4" => new("/api/toeic/toeic-talk-part4s",
-            new { audioUrl = "https://aud/4.mp3", talkText = "Welcome", explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, questions = Qs(3) },
-            new { audioUrl = (string?)null, talkText = "edited", explanation = (string?)null, tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(), questions = Qs(3, true, "u") },
+            new { audio = Mp3, talkText = "Welcome", explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, questions = Qs(3, word: word) },
+            new { audio = (string?)null, talkText = "edited", explanation = (string?)null, tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(), questions = Qs(3, true, "u") },
             new { talkText = "x", questions = Qs(2) },
             new { skipErrors = true, talks = new object[] {
                 new { talkText = "imported", explanation = "ie", tags = new[] { "Office" }, questions = Qs(3, true, "i") },
                 new { talkText = "", questions = Qs(3) } } }),
         "part5" => new("/api/toeic/toeic-question-part5s",
-            new { text = "He ___ there.", explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, answers = Ans(4, 1) },
+            new { text = "He ___ there.", explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, wordIds = new[] { word }, answers = Ans(4, 1) },
             new { text = "She ___ here.", explanation = (string?)null, tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(), answers = Ans(4, 0, "b") },
             new { text = "x", answers = Ans(4, -1) },
             new { skipErrors = true, questions = new object[] {
                 new { text = "Imported ___.", explanation = "ie", tags = new[] { "Office" }, answers = Ans(4, 3, "i") },
                 new { text = "", answers = Ans(4, 0) } } }),
         "part6" => new("/api/toeic/toeic-passage-part6s",
-            new { passageTitle = "Memo", passageText = Blanks, explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, questions = Qs(4, false) },
+            new { passageTitle = "Memo", passageText = Blanks, explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 }, questions = Qs(4, false, word: word) },
             new { passageTitle = (string?)null, passageText = Blanks + " edited", explanation = (string?)null, tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(), questions = Qs(4, false, "u") },
             new { passageText = "no blanks", questions = Qs(4, false) },
             new { skipErrors = true, passages = new object[] {
@@ -114,7 +118,7 @@ public class ToeicApiContractTests : IDisposable
         "part7" => new("/api/toeic/toeic-passage-set-part7s",
             new { passageCount = 2, explanation = "e", tagIds = new[] { tag }, knowledgeTopicIds = new[] { 1 },
                 passages = new object[] { new { orderIndex = 0, passageType = "Email", passageTitle = "Mail", passageText = "Dear" }, new { orderIndex = 1, passageType = "Notice", passageTitle = (string?)null, passageText = "Notice" } },
-                questions = Qs(5) },
+                questions = Qs(5, word: word) },
             new { passageCount = 1, explanation = (string?)null, tagIds = Array.Empty<int>(), knowledgeTopicIds = Array.Empty<int>(),
                 passages = new object[] { new { orderIndex = 0, passageType = "Article", passageTitle = "News", passageText = "edited" } },
                 questions = Qs(3, true, "u") },
@@ -124,6 +128,13 @@ public class ToeicApiContractTests : IDisposable
                 new { passages = Array.Empty<object>(), questions = Qs(2) } } }),
         _ => throw new ArgumentOutOfRangeException(nameof(part)),
     };
+
+    /// <summary>The create payload with every word id replaced (to hit the "word not found" rule).</summary>
+    private static JsonNode Replace(object payload, string wordId)
+    {
+        var json = JsonSerializer.Serialize(payload, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        return JsonNode.Parse(Regex.Replace(json, @"""wordIds"":\[\d+\]", $@"""wordIds"":[{wordId}]"))!;
+    }
 
     private async Task<JsonNode?> Record(List<JsonNode?> log, string step, HttpResponseMessage r, bool body = true)
     {
@@ -141,7 +152,8 @@ public class ToeicApiContractTests : IDisposable
     {
         var log = new List<JsonNode?>();
         var tag = (await (await _http.PostAsJsonAsync("/api/english/tags", new { name = "Office" })).Content.ReadFromJsonAsync<JsonObject>())!["id"]!.GetValue<int>();
-        var s = For(part, tag);
+        var word = (await (await _http.PostAsJsonAsync("/api/dictionary/words", new { word = "office", wordType = "Noun", vietnameseMeaning = "văn phòng", tagIds = Array.Empty<int>() })).Content.ReadFromJsonAsync<JsonObject>())!["id"]!.GetValue<int>();
+        var s = For(part, tag, word);
 
         var created = await Record(log, "create", await _http.PostAsJsonAsync(s.Path, s.Create));
         var id = created?["id"]?.GetValue<int>() ?? throw new Exception($"create failed: {created}");
@@ -149,9 +161,14 @@ public class ToeicApiContractTests : IDisposable
         await Record(log, "list-search-miss", await _http.GetAsync($"{s.Path}?search=zzz&page=1&take=20"));
         await Record(log, "list-by-tag", await _http.GetAsync($"{s.Path}?tags={tag}&page=1&take=20"));
         await Record(log, "get", await _http.GetAsync($"{s.Path}/{id}"));
+        await Record(log, "image-file", await _http.GetAsync($"{s.Path}/{id}/image"), body: false);
+        await Record(log, "audio-file", await _http.GetAsync($"{s.Path}/{id}/audio"), body: false);
         await Record(log, "tags-after-create", await _http.GetAsync("/api/english/tags"));
+        await Record(log, "word-links", await _http.GetAsync($"/api/dictionary/words/{word}"));
+        await Record(log, "create-unknown-word", await _http.PostAsJsonAsync(s.Path, Replace(s.Create, "999999")), body: false);
         await Record(log, "update", await _http.PutAsJsonAsync($"{s.Path}/{id}", s.Update));
         await Record(log, "get-after-update", await _http.GetAsync($"{s.Path}/{id}"));
+        await Record(log, "audio-file-after-update", await _http.GetAsync($"{s.Path}/{id}/audio"), body: false); // kept: not resent
         await Record(log, "update-invalid", await _http.PutAsJsonAsync($"{s.Path}/{id}", s.Invalid), body: false);
         await Record(log, "update-missing", await _http.PutAsJsonAsync($"{s.Path}/999999", s.Update), body: false);
         await Record(log, "import", await _http.PostAsJsonAsync($"{s.Path}/import", s.Import));

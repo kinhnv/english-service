@@ -89,6 +89,13 @@
           "isCorrect": false
         }
       ],
+      "words": [
+        {
+          "id": "#1",
+          "word": "office",
+          "wordType": "Noun"
+        }
+      ],
       "knowledgeTopics": [
         {
           "id": "#1",
@@ -96,6 +103,16 @@
         }
       ]
     }
+  },
+  {
+    "step": "image-file",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "audio-file",
+    "status": 404,
+    "body": null
   },
   {
     "step": "tags-after-create",
@@ -109,6 +126,34 @@
         }
       ]
     }
+  },
+  {
+    "step": "word-links",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "word": "office",
+      "wordType": "Noun",
+      "pronunciation": null,
+      "vietnameseMeaning": "văn phòng",
+      "rootWordId": null,
+      "rootWord": null,
+      "derivedWords": [],
+      "tags": [],
+      "toeicQuestions": [
+        {
+          "part": 5,
+          "itemId": "#1",
+          "questionId": "#1",
+          "questionText": "He ___ there."
+        }
+      ]
+    }
+  },
+  {
+    "step": "create-unknown-word",
+    "status": 400,
+    "body": null
   },
   {
     "step": "update",
@@ -145,8 +190,14 @@
           "isCorrect": false
         }
       ],
+      "words": [],
       "knowledgeTopics": []
     }
+  },
+  {
+    "step": "audio-file-after-update",
+    "status": 404,
+    "body": null
   },
   {
     "step": "update-invalid",

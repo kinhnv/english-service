@@ -13,9 +13,10 @@ public class Part5Request
   public string? Explanation { get; set; }
   public int[] TagIds { get; set; } = [];
   public int[] KnowledgeTopicIds { get; set; } = [];
+  public int[] WordIds { get; set; } = [];
   public List<AnswerIn> Answers { get; set; } = [];
 
-  public ToeicItemInput Input() => new(ToeicPart5.Content(Text, Explanation, Answers), TagIds, KnowledgeTopicIds);
+  public ToeicItemInput Input() => new(ToeicPart5.Content(Text, Explanation, Answers, WordIds), TagIds, KnowledgeTopicIds);
 }
 
 public class Part5ImportItem
@@ -33,7 +34,7 @@ public class Part5ImportRequest
 }
 
 public record Part5Summary(int Id, string Text, IEnumerable<TagOut> Tags, bool HasExplanation);
-public record Part5Detail(int Id, string Text, string? Explanation, IEnumerable<TagOut> Tags, IEnumerable<AnswerOut> Answers, IEnumerable<TopicOut> KnowledgeTopics);
+public record Part5Detail(int Id, string Text, string? Explanation, IEnumerable<TagOut> Tags, IEnumerable<AnswerOut> Answers, IEnumerable<WordOut> Words, IEnumerable<TopicOut> KnowledgeTopics);
 public record Part5ImportedAnswer(string Text, bool IsCorrect);
 public record Part5Imported(int Id, string Text, string? Explanation, IEnumerable<string> Tags, IEnumerable<Part5ImportedAnswer> Answers);
 public record Part5ImportOut(int Imported, int Skipped, IEnumerable<ImportError> Errors, IEnumerable<Part5Imported> ImportedQuestions);
@@ -43,11 +44,11 @@ public static class ToeicPart5
   public const string Path = "/api/toeic/toeic-question-part5s";
   public static readonly ToeicPart Part = ToeicPart.Part5;
 
-  public static ToeicContent Content(string? text, string? explanation, IEnumerable<AnswerIn> answers) =>
-    new(null, null, null, null, explanation, [], [new ToeicQuestionContent(text, null, ToeicHttp.Answers(answers))]);
+  public static ToeicContent Content(string? text, string? explanation, IEnumerable<AnswerIn> answers, int[]? wordIds = null) =>
+    new(null, null, null, null, explanation, [], [new ToeicQuestionContent(text, null, ToeicHttp.Answers(answers), wordIds)]);
 
   public static Part5Detail Detail(ToeicItemDto d) =>
-    new(d.Id, d.Questions[0].Text ?? string.Empty, d.Explanation, ToeicHttp.Tags(d.Tags), ToeicHttp.Answers(d.Questions[0]), ToeicHttp.Topics(d));
+    new(d.Id, d.Questions[0].Text ?? string.Empty, d.Explanation, ToeicHttp.Tags(d.Tags), ToeicHttp.Answers(d.Questions[0]), ToeicHttp.Words(d.Questions[0]), ToeicHttp.Topics(d));
 
   public static Part5Imported Imported(ToeicItemDto d) =>
     new(d.Id, d.Questions[0].Text ?? string.Empty, d.Explanation, d.Tags.Select(t => t.Name), d.Questions[0].Answers.Select(a => new Part5ImportedAnswer(a.Text, a.IsCorrect)));
@@ -123,7 +124,7 @@ public class Part6ImportRequest
   public List<Part6ImportItem> Passages { get; set; } = [];
 }
 
-public record Part6Question(int Id, int OrderIndex, string? Explanation, IEnumerable<AnswerOut> Answers);
+public record Part6Question(int Id, int OrderIndex, string? Explanation, IEnumerable<AnswerOut> Answers, IEnumerable<WordOut> Words);
 public record Part6Summary(int Id, string? PassageTitle, string PassageTextPreview, IEnumerable<TagOut> Tags, int QuestionCount);
 public record Part6Detail(int Id, string? PassageTitle, string PassageText, string? Explanation, IEnumerable<TagOut> Tags, IEnumerable<Part6Question> Questions, IEnumerable<TopicOut> KnowledgeTopics);
 public record Part6ImportOut(int Imported, int Skipped, IEnumerable<ImportError> Errors, IEnumerable<Part6Detail> ImportedPassages);
@@ -138,7 +139,7 @@ public static class ToeicPart6
 
   public static Part6Detail Detail(ToeicItemDto d) =>
     new(d.Id, d.Title, d.Text ?? string.Empty, d.Explanation, ToeicHttp.Tags(d.Tags),
-      d.Questions.Select(q => new Part6Question(q.Id, q.OrderIndex, q.Explanation, ToeicHttp.Answers(q))), ToeicHttp.Topics(d));
+      d.Questions.Select(q => new Part6Question(q.Id, q.OrderIndex, q.Explanation, ToeicHttp.Answers(q), ToeicHttp.Words(q))), ToeicHttp.Topics(d));
 }
 
 public class CreatePart6(IMediator m) : Endpoint<Part6Request, IResult>

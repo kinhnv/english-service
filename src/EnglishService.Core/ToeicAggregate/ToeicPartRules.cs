@@ -17,8 +17,8 @@ public static class ToeicPartRules
   {
     Title = part == ToeicPart.Part6 ? Trim(c.Title) : null,
     Text = part.Value is 3 or 4 or 6 ? c.Text?.Trim() : null,
-    ImageUrl = part == ToeicPart.Part1 ? c.ImageUrl?.Trim() : null,
-    AudioUrl = HasAudio(part) ? Trim(c.AudioUrl) : null,
+    Image = part == ToeicPart.Part1 && c.Image is { Data.Length: > 0 } ? c.Image : null,
+    Audio = HasAudio(part) && c.Audio is { Data.Length: > 0 } ? c.Audio : null,
     Explanation = Trim(c.Explanation),
     Passages = part == ToeicPart.Part7 ? c.Passages.Select(p => p with { Title = Trim(p.Title), Text = p.Text.Trim() }).ToList() : [],
     Questions = c.Questions.Select(q => q with
@@ -26,6 +26,7 @@ public static class ToeicPartRules
       Text = part.Value is 1 or 6 ? null : q.Text?.Trim(),
       Explanation = Trim(q.Explanation),
       Answers = q.Answers.Select(a => a with { Text = a.Text.Trim() }).ToList(),
+      WordIds = (q.WordIds ?? []).Distinct().ToList(),
     }).ToList(),
   };
 
@@ -38,7 +39,7 @@ public static class ToeicPartRules
     switch (part.Value)
     {
       case 1:
-        if (string.IsNullOrEmpty(c.ImageUrl)) Add("ImageUrl", "Image is required.");
+        if (c.Image is null) Add("Image", "Image is required.");
         break;
       case 3 or 4:
         if (string.IsNullOrEmpty(c.Text)) Add("Text", "Transcript text is required.");
@@ -66,6 +67,17 @@ public static class ToeicPartRules
         ? $"Part {part.Value} needs exactly {expected.Min} question(s)."
         : $"Part {part.Value} with {c.Passages.Count} passage(s) needs {expected.Min}–{expected.Max} questions.");
 
+    if (c.Audio is { } audio)
+    {
+      if (!ToeicFile.AudioTypes.Contains(audio.ContentType)) Add("Audio", $"Audio must be one of {string.Join(", ", ToeicFile.AudioTypes)}.");
+      if (audio.Data.Length > ToeicFile.MaxAudioBytes) Add("Audio", "Audio must be at most 20 MB.");
+    }
+    if (c.Image is { } image)
+    {
+      if (!ToeicFile.ImageTypes.Contains(image.ContentType)) Add("Image", $"Image must be one of {string.Join(", ", ToeicFile.ImageTypes)}.");
+      if (image.Data.Length > ToeicFile.MaxImageBytes) Add("Image", "Image must be at most 5 MB.");
+    }
+
     var answers = AnswersPerQuestion(part);
     for (var i = 0; i < c.Questions.Count; i++)
     {
@@ -88,7 +100,7 @@ public static class ToeicPartRules
     var question = c.Questions.Count > 0 ? c.Questions[0].Text : null;
     return IdempotencyKeyHasher.Compute(part.Value switch
     {
-      1 => $"{(c.ImageUrl ?? string.Empty).ToLowerInvariant()}||{(c.AudioUrl ?? string.Empty).ToLowerInvariant()}",
+      1 => $"{(c.Image is null ? string.Empty : IdempotencyKeyHasher.Compute(c.Image.Data))}||{(c.Audio is null ? string.Empty : IdempotencyKeyHasher.Compute(c.Audio.Data))}",
       2 => $"{N(question)}|{Answers()}",
       5 => $"{N(question)}||{Answers()}",
       3 or 4 or 6 => N(c.Text),

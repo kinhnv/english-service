@@ -13,7 +13,7 @@
       "items": [
         {
           "id": "#1",
-          "audioUrl": "https://aud/2.mp3",
+          "hasAudio": true,
           "questionText": "Where?",
           "explanation": "e",
           "tags": [
@@ -42,7 +42,7 @@
       "items": [
         {
           "id": "#1",
-          "audioUrl": "https://aud/2.mp3",
+          "hasAudio": true,
           "questionText": "Where?",
           "explanation": "e",
           "tags": [
@@ -61,7 +61,7 @@
     "status": 200,
     "body": {
       "id": "#1",
-      "audioUrl": "https://aud/2.mp3",
+      "hasAudio": true,
       "questionText": "Where?",
       "explanation": "e",
       "tags": [
@@ -87,6 +87,13 @@
           "isCorrect": false
         }
       ],
+      "words": [
+        {
+          "id": "#1",
+          "word": "office",
+          "wordType": "Noun"
+        }
+      ],
       "knowledgeTopics": [
         {
           "id": "#1",
@@ -94,6 +101,16 @@
         }
       ]
     }
+  },
+  {
+    "step": "image-file",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "audio-file",
+    "status": 200,
+    "body": null
   },
   {
     "step": "tags-after-create",
@@ -109,6 +126,34 @@
     }
   },
   {
+    "step": "word-links",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "word": "office",
+      "wordType": "Noun",
+      "pronunciation": null,
+      "vietnameseMeaning": "văn phòng",
+      "rootWordId": null,
+      "rootWord": null,
+      "derivedWords": [],
+      "tags": [],
+      "toeicQuestions": [
+        {
+          "part": 2,
+          "itemId": "#1",
+          "questionId": "#1",
+          "questionText": "Where?"
+        }
+      ]
+    }
+  },
+  {
+    "step": "create-unknown-word",
+    "status": 400,
+    "body": null
+  },
+  {
     "step": "update",
     "status": 200,
     "body": {}
@@ -118,7 +163,7 @@
     "status": 200,
     "body": {
       "id": "#1",
-      "audioUrl": null,
+      "hasAudio": true,
       "questionText": "When?",
       "explanation": null,
       "tags": [],
@@ -139,8 +184,14 @@
           "isCorrect": true
         }
       ],
+      "words": [],
       "knowledgeTopics": []
     }
+  },
+  {
+    "step": "audio-file-after-update",
+    "status": 200,
+    "body": null
   },
   {
     "step": "update-invalid",
@@ -174,14 +225,14 @@
       "items": [
         {
           "id": "#1",
-          "audioUrl": null,
+          "hasAudio": true,
           "questionText": "When?",
           "explanation": null,
           "tags": []
         },
         {
           "id": "#2",
-          "audioUrl": null,
+          "hasAudio": false,
           "questionText": "Imported?",
           "explanation": "ie",
           "tags": [
@@ -255,7 +306,7 @@
       "items": [
         {
           "id": "#2",
-          "audioUrl": null,
+          "hasAudio": false,
           "questionText": "Imported?",
           "explanation": "ie",
           "tags": []

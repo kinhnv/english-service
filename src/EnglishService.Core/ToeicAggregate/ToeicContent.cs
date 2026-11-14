@@ -6,14 +6,24 @@ namespace EnglishService.Core.ToeicAggregate;
 public record ToeicContent(
   string? Title,
   string? Text,
-  string? ImageUrl,
-  string? AudioUrl,
+  ToeicFile? Image,
+  ToeicFile? Audio,
   string? Explanation,
   IReadOnlyList<ToeicPassageContent> Passages,
   IReadOnlyList<ToeicQuestionContent> Questions);
 
 public record ToeicPassageContent(PassagePart7Type Type, string? Title, string Text);
 
-public record ToeicQuestionContent(string? Text, string? Explanation, IReadOnlyList<ToeicAnswerContent> Answers);
+/// <param name="WordIds">Dictionary words this question practises (n-n).</param>
+public record ToeicQuestionContent(string? Text, string? Explanation, IReadOnlyList<ToeicAnswerContent> Answers, IReadOnlyList<int>? WordIds = null);
+
+/// <summary>A file stored with the item (no media link): its MIME type and bytes. Part 1 image, parts 1–4 audio.</summary>
+public record ToeicFile(string ContentType, byte[] Data)
+{
+  public const int MaxAudioBytes = 20 * 1024 * 1024;
+  public const int MaxImageBytes = 5 * 1024 * 1024;
+  public static readonly string[] AudioTypes = ["audio/mpeg", "audio/mp4", "audio/wav", "audio/ogg", "audio/webm"];
+  public static readonly string[] ImageTypes = ["image/png", "image/jpeg", "image/webp"];
+}
 
 public record ToeicAnswerContent(string Text, bool IsCorrect);

@@ -13,7 +13,7 @@
       "items": [
         {
           "id": "#1",
-          "audioUrl": "https://aud/3.mp3",
+          "hasAudio": true,
           "conversationTextPreview": "M: hi\nW: hello",
           "tags": [
             "Office"
@@ -39,7 +39,7 @@
       "items": [
         {
           "id": "#1",
-          "audioUrl": "https://aud/3.mp3",
+          "hasAudio": true,
           "conversationTextPreview": "M: hi\nW: hello",
           "tags": [
             "Office"
@@ -55,7 +55,7 @@
     "status": 200,
     "body": {
       "id": "#1",
-      "audioUrl": "https://aud/3.mp3",
+      "hasAudio": true,
       "conversationText": "M: hi\nW: hello",
       "explanation": "e",
       "tags": [
@@ -97,6 +97,13 @@
               "text": "q0a3",
               "isCorrect": false
             }
+          ],
+          "words": [
+            {
+              "id": "#1",
+              "word": "office",
+              "wordType": "Noun"
+            }
           ]
         },
         {
@@ -125,7 +132,8 @@
               "text": "q1a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#3",
@@ -153,10 +161,21 @@
               "text": "q2a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         }
       ]
     }
+  },
+  {
+    "step": "image-file",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "audio-file",
+    "status": 200,
+    "body": null
   },
   {
     "step": "tags-after-create",
@@ -172,6 +191,34 @@
     }
   },
   {
+    "step": "word-links",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "word": "office",
+      "wordType": "Noun",
+      "pronunciation": null,
+      "vietnameseMeaning": "văn phòng",
+      "rootWordId": null,
+      "rootWord": null,
+      "derivedWords": [],
+      "tags": [],
+      "toeicQuestions": [
+        {
+          "part": 3,
+          "itemId": "#1",
+          "questionId": "#1",
+          "questionText": "q0"
+        }
+      ]
+    }
+  },
+  {
+    "step": "create-unknown-word",
+    "status": 400,
+    "body": null
+  },
+  {
     "step": "update",
     "status": 200,
     "body": {}
@@ -181,7 +228,7 @@
     "status": 200,
     "body": {
       "id": "#1",
-      "audioUrl": null,
+      "hasAudio": true,
       "conversationText": "edited",
       "explanation": null,
       "tags": [],
@@ -213,7 +260,8 @@
               "text": "u0a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#2",
@@ -241,7 +289,8 @@
               "text": "u1a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         },
         {
           "id": "#3",
@@ -269,10 +318,16 @@
               "text": "u2a3",
               "isCorrect": false
             }
-          ]
+          ],
+          "words": []
         }
       ]
     }
+  },
+  {
+    "step": "audio-file-after-update",
+    "status": 200,
+    "body": null
   },
   {
     "step": "update-invalid",
@@ -300,7 +355,7 @@
       "importedConversations": [
         {
           "id": "#1",
-          "audioUrl": null,
+          "hasAudio": false,
           "conversationText": "imported",
           "explanation": "ie",
           "tags": [
@@ -337,7 +392,8 @@
                   "text": "i0a3",
                   "isCorrect": false
                 }
-              ]
+              ],
+              "words": []
             },
             {
               "id": "#2",
@@ -365,7 +421,8 @@
                   "text": "i1a3",
                   "isCorrect": false
                 }
-              ]
+              ],
+              "words": []
             },
             {
               "id": "#3",
@@ -393,7 +450,8 @@
                   "text": "i2a3",
                   "isCorrect": false
                 }
-              ]
+              ],
+              "words": []
             }
           ]
         }
@@ -407,14 +465,14 @@
       "items": [
         {
           "id": "#1",
-          "audioUrl": null,
+          "hasAudio": true,
           "conversationTextPreview": "edited",
           "tags": [],
           "questionCount": 3
         },
         {
           "id": "#2",
-          "audioUrl": null,
+          "hasAudio": false,
           "conversationTextPreview": "imported",
           "tags": [
             "Office"
@@ -486,7 +544,7 @@
       "items": [
         {
           "id": "#2",
-          "audioUrl": null,
+          "hasAudio": false,
           "conversationTextPreview": "imported",
           "tags": [],
           "questionCount": 3

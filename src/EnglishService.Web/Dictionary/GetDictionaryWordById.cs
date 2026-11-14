@@ -20,7 +20,11 @@ public record GetDictionaryWordByIdResponse(
     int? RootWordId,
     DictionaryWordSummaryItem? RootWord,
     IReadOnlyList<DictionaryWordSummaryItem> DerivedWords,
-    IReadOnlyList<TagItem> Tags);
+    IReadOnlyList<TagItem> Tags,
+    IReadOnlyList<WordToeicQuestionItem> ToeicQuestions);
+
+/// <summary>TOEIC question linked to the word (part, item id to open it, question id and text).</summary>
+public record WordToeicQuestionItem(int Part, int ItemId, int QuestionId, string? QuestionText);
 
 public record DictionaryWordSummaryItem(int Id, string Word, string WordType);
 
@@ -46,7 +50,8 @@ public class GetDictionaryWordById(IMediator mediator)
             dto.RootWordId,
             dto.RootWord != null ? new DictionaryWordSummaryItem(dto.RootWord.Id, dto.RootWord.Word, dto.RootWord.WordType) : null,
             dto.DerivedWords.Select(dw => new DictionaryWordSummaryItem(dw.Id, dw.Word, dw.WordType)).ToList(),
-            dto.Tags.Select(t => new TagItem(t.Id, t.Name)).ToList()
+            dto.Tags.Select(t => new TagItem(t.Id, t.Name)).ToList(),
+            dto.ToeicQuestions.Select(q => new WordToeicQuestionItem(q.Part, q.ItemId, q.QuestionId, q.QuestionText)).ToList()
         ));
     }
 }

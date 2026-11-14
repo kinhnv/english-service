@@ -9,6 +9,7 @@ public record TagOut(int Id, string Name);
 public record TopicOut(int Id, string Title);
 public record AnswerOut(int Id, string Text, bool IsCorrect);
 public record AnswerIn(string Text, bool IsCorrect);
+public record WordOut(int Id, string Word, string WordType);
 public record CreatedOut(int Id);
 public record PageOut<T>(IEnumerable<T> Items, int TotalCount);
 
@@ -36,6 +37,21 @@ public static class ToeicHttp
   public static IEnumerable<AnswerOut> Answers(ToeicQuestionDto q) => q.Answers.Select(a => new AnswerOut(a.Id, a.Text, a.IsCorrect));
   public static IReadOnlyList<ToeicAnswerContent> Answers(IEnumerable<AnswerIn>? answers) =>
     (answers ?? []).Select(a => new ToeicAnswerContent(a.Text ?? string.Empty, a.IsCorrect)).ToList();
+  public static IEnumerable<WordOut> Words(ToeicQuestionDto q) => q.Words.Select(w => new WordOut(w.Id, w.Word, w.WordType));
+
+  /// <summary>Files are uploaded inside the JSON as data URLs ("data:audio/mpeg;base64,…") and never sent back: responses
+  /// say hasImage/hasAudio and the bytes come from GET …/{id}/image|audio. A malformed value becomes a file the part rules
+  /// reject (clear 400). Null/empty = no new file (an update keeps the stored one).</summary>
+  public static ToeicFile? ParseFile(string? dataUrl)
+  {
+    if (string.IsNullOrWhiteSpace(dataUrl)) return null;
+    const string marker = ";base64,";
+    var comma = dataUrl.IndexOf(marker, StringComparison.Ordinal);
+    if (!dataUrl.StartsWith("data:", StringComparison.Ordinal) || comma < 0) return new ToeicFile("invalid", [0]);
+    try { return new ToeicFile(dataUrl[5..comma].ToLowerInvariant(), Convert.FromBase64String(dataUrl[(comma + marker.Length)..])); }
+    catch (FormatException) { return new ToeicFile("invalid", [0]); }
+  }
+
   public static string Preview(string? text) => text is null ? string.Empty : text.Length > 100 ? text[..100] + "..." : text;
 
   public static IResult Problem(Ardalis.Result.IResult result) => result.Status switch
@@ -99,14 +115,41 @@ public class QuestionIn
   public string? QuestionText { get; set; }
   public string? Explanation { get; set; }
   public List<AnswerIn> Answers { get; set; } = [];
+  /// <summary>Dictionary words this question practises.</summary>
+  public int[] WordIds { get; set; } = [];
 
   public static IReadOnlyList<ToeicQuestionContent> Content(IEnumerable<QuestionIn>? questions) =>
     (questions ?? []).Select((q, i) => (q, i)).OrderBy(x => x.q.OrderIndex).ThenBy(x => x.i)
-      .Select(x => new ToeicQuestionContent(x.q.QuestionText, x.q.Explanation, ToeicHttp.Answers(x.q.Answers))).ToList();
+      .Select(x => new ToeicQuestionContent(x.q.QuestionText, x.q.Explanation, ToeicHttp.Answers(x.q.Answers), x.q.WordIds)).ToList();
 }
 
-public record QuestionOut(int Id, int OrderIndex, string QuestionText, string? Explanation, IEnumerable<AnswerOut> Answers)
+public record QuestionOut(int Id, int OrderIndex, string QuestionText, string? Explanation, IEnumerable<AnswerOut> Answers, IEnumerable<WordOut> Words)
 {
   public static IEnumerable<QuestionOut> From(ToeicItemDto d) =>
-    d.Questions.Select(q => new QuestionOut(q.Id, q.OrderIndex, q.Text ?? string.Empty, q.Explanation, ToeicHttp.Answers(q)));
+    d.Questions.Select(q => new QuestionOut(q.Id, q.OrderIndex, q.Text ?? string.Empty, q.Explanation, ToeicHttp.Answers(q), ToeicHttp.Words(q)));
 }
+
+/// <summary>GET {resource}/{Id}/image|audio — the stored file (anonymous like the old /api/media: &lt;img&gt;/&lt;audio&gt; send no
+/// token; the BFF exposes it publicly). Range requests are honoured so audio can seek.</summary>
+public abstract class ToeicFileEndpoint(IMediator m, ToeicPart part, string path, ToeicFileKind kind) : Endpoint<ToeicIdRequest, IResult>
+{
+  public override void Configure()
+  {
+    Get($"{path}/{{Id}}/{kind.ToString().ToLowerInvariant()}");
+    AllowAnonymous();
+    Tags($"Toeic.Part{part.Value}");
+    Summary(s => s.Summary = $"The {kind.ToString().ToLowerInvariant()} file of a Part {part.Value} item");
+  }
+
+  public override async Task<IResult> ExecuteAsync(ToeicIdRequest r, CancellationToken ct)
+  {
+    var file = await m.Send(new GetToeicItemFileQuery(part, r.Id, kind), ct);
+    return file.IsSuccess ? TypedResults.File(file.Value.Data, file.Value.ContentType, enableRangeProcessing: true) : TypedResults.NotFound();
+  }
+}
+
+public class Part1Image(IMediator m) : ToeicFileEndpoint(m, ToeicPart.Part1, ToeicPart1.Path, ToeicFileKind.Image);
+public class Part1Audio(IMediator m) : ToeicFileEndpoint(m, ToeicPart.Part1, ToeicPart1.Path, ToeicFileKind.Audio);
+public class Part2Audio(IMediator m) : ToeicFileEndpoint(m, ToeicPart.Part2, ToeicPart2.Path, ToeicFileKind.Audio);
+public class Part3Audio(IMediator m) : ToeicFileEndpoint(m, ToeicPart.Part3, ToeicTranscript.Part3Path, ToeicFileKind.Audio);
+public class Part4Audio(IMediator m) : ToeicFileEndpoint(m, ToeicPart.Part4, ToeicTranscript.Part4Path, ToeicFileKind.Audio);

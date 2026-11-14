@@ -10,32 +10,34 @@ namespace EnglishService.Web.Toeic;
 public class Part3Request
 {
   public int Id { get; set; }
-  public string? AudioUrl { get; set; }
+  public string? Audio { get; set; }
+  public bool RemoveAudio { get; set; }
   public string ConversationText { get; set; } = string.Empty;
   public string? Explanation { get; set; }
   public int[] TagIds { get; set; } = [];
   public int[] KnowledgeTopicIds { get; set; } = [];
   public List<QuestionIn> Questions { get; set; } = [];
 
-  public ToeicItemInput Input() => new(ToeicTranscript.Content(ConversationText, AudioUrl, Explanation, Questions), TagIds, KnowledgeTopicIds);
+  public ToeicItemInput Input() => new(ToeicTranscript.Content(ConversationText, Audio, Explanation, Questions), TagIds, KnowledgeTopicIds, RemoveAudio);
 }
 
 public class Part4Request
 {
   public int Id { get; set; }
-  public string? AudioUrl { get; set; }
+  public string? Audio { get; set; }
+  public bool RemoveAudio { get; set; }
   public string TalkText { get; set; } = string.Empty;
   public string? Explanation { get; set; }
   public int[] TagIds { get; set; } = [];
   public int[] KnowledgeTopicIds { get; set; } = [];
   public List<QuestionIn> Questions { get; set; } = [];
 
-  public ToeicItemInput Input() => new(ToeicTranscript.Content(TalkText, AudioUrl, Explanation, Questions), TagIds, KnowledgeTopicIds);
+  public ToeicItemInput Input() => new(ToeicTranscript.Content(TalkText, Audio, Explanation, Questions), TagIds, KnowledgeTopicIds, RemoveAudio);
 }
 
 public class Part3ImportItem
 {
-  public string? AudioUrl { get; set; }
+  public string? Audio { get; set; }
   public string ConversationText { get; set; } = string.Empty;
   public string? Explanation { get; set; }
   public string[] Tags { get; set; } = [];
@@ -50,7 +52,7 @@ public class Part3ImportRequest
 
 public class Part4ImportItem
 {
-  public string? AudioUrl { get; set; }
+  public string? Audio { get; set; }
   public string TalkText { get; set; } = string.Empty;
   public string? Explanation { get; set; }
   public string[] Tags { get; set; } = [];
@@ -63,12 +65,12 @@ public class Part4ImportRequest
   public List<Part4ImportItem> Talks { get; set; } = [];
 }
 
-public record Part3Summary(int Id, string? AudioUrl, string ConversationTextPreview, IEnumerable<string> Tags, int QuestionCount);
-public record Part3Detail(int Id, string? AudioUrl, string ConversationText, string? Explanation, IEnumerable<TagOut> Tags, IEnumerable<TopicOut> KnowledgeTopics, IEnumerable<QuestionOut> Questions);
+public record Part3Summary(int Id, bool HasAudio, string ConversationTextPreview, IEnumerable<string> Tags, int QuestionCount);
+public record Part3Detail(int Id, bool HasAudio, string ConversationText, string? Explanation, IEnumerable<TagOut> Tags, IEnumerable<TopicOut> KnowledgeTopics, IEnumerable<QuestionOut> Questions);
 public record Part3ImportOut(int Imported, int Skipped, IEnumerable<ImportError> Errors, IEnumerable<Part3Detail> ImportedConversations);
 
-public record Part4Summary(int Id, string? AudioUrl, string TalkTextPreview, IEnumerable<TagOut> Tags, int QuestionCount);
-public record Part4Detail(int Id, string? AudioUrl, string TalkText, string? Explanation, IEnumerable<TagOut> Tags, IEnumerable<QuestionOut> Questions, IEnumerable<TopicOut> KnowledgeTopics);
+public record Part4Summary(int Id, bool HasAudio, string TalkTextPreview, IEnumerable<TagOut> Tags, int QuestionCount);
+public record Part4Detail(int Id, bool HasAudio, string TalkText, string? Explanation, IEnumerable<TagOut> Tags, IEnumerable<QuestionOut> Questions, IEnumerable<TopicOut> KnowledgeTopics);
 public record Part4ImportOut(int Imported, int Skipped, IEnumerable<ImportError> Errors, IEnumerable<Part4Detail> ImportedTalks);
 
 public static class ToeicTranscript
@@ -76,14 +78,14 @@ public static class ToeicTranscript
   public const string Part3Path = "/api/toeic/toeic-conversation-part3s";
   public const string Part4Path = "/api/toeic/toeic-talk-part4s";
 
-  public static ToeicContent Content(string? text, string? audioUrl, string? explanation, IEnumerable<QuestionIn> questions) =>
-    new(null, text, null, audioUrl, explanation, [], QuestionIn.Content(questions));
+  public static ToeicContent Content(string? text, string? audio, string? explanation, IEnumerable<QuestionIn> questions) =>
+    new(null, text, null, ToeicHttp.ParseFile(audio), explanation, [], QuestionIn.Content(questions));
 
   public static Part3Detail Part3(ToeicItemDto d) =>
-    new(d.Id, d.AudioUrl, d.Text ?? string.Empty, d.Explanation, ToeicHttp.Tags(d.Tags), ToeicHttp.Topics(d), QuestionOut.From(d));
+    new(d.Id, d.HasAudio, d.Text ?? string.Empty, d.Explanation, ToeicHttp.Tags(d.Tags), ToeicHttp.Topics(d), QuestionOut.From(d));
 
   public static Part4Detail Part4(ToeicItemDto d) =>
-    new(d.Id, d.AudioUrl, d.Text ?? string.Empty, d.Explanation, ToeicHttp.Tags(d.Tags), QuestionOut.From(d), ToeicHttp.Topics(d));
+    new(d.Id, d.HasAudio, d.Text ?? string.Empty, d.Explanation, ToeicHttp.Tags(d.Tags), QuestionOut.From(d), ToeicHttp.Topics(d));
 }
 
 public class CreatePart3(IMediator m) : Endpoint<Part3Request, IResult>
@@ -114,7 +116,7 @@ public class ListPart3(IMediator m) : Endpoint<ToeicListRequest, IResult>
 {
   public override void Configure() { Get(ToeicTranscript.Part3Path); Tags("Toeic.Part3"); Summary(s => s.Summary = "List Part 3 conversations (search, tags = all of, paged)"); }
   public override Task<IResult> ExecuteAsync(ToeicListRequest r, CancellationToken ct) =>
-    ToeicHttp.List(m, ToeicPart.Part3, r, s => new Part3Summary(s.Id, s.AudioUrl, ToeicHttp.Preview(s.Text), s.Tags.Select(t => t.Name), s.QuestionCount), ct);
+    ToeicHttp.List(m, ToeicPart.Part3, r, s => new Part3Summary(s.Id, s.HasAudio, ToeicHttp.Preview(s.Text), s.Tags.Select(t => t.Name), s.QuestionCount), ct);
 }
 
 public class ImportPart3(IMediator m) : Endpoint<Part3ImportRequest, IResult>
@@ -122,7 +124,7 @@ public class ImportPart3(IMediator m) : Endpoint<Part3ImportRequest, IResult>
   public override void Configure() { Post(ToeicTranscript.Part3Path + "/import"); Tags("Toeic.Part3"); Summary(s => s.Summary = "Import Part 3 conversations"); }
   public override Task<IResult> ExecuteAsync(Part3ImportRequest r, CancellationToken ct) =>
     ToeicHttp.Import(m, ToeicPart.Part3,
-      r.Conversations.Select(c => new ToeicImportItem(ToeicTranscript.Content(c.ConversationText, c.AudioUrl, c.Explanation, c.Questions), c.Tags, c.ConversationText)).ToList(),
+      r.Conversations.Select(c => new ToeicImportItem(ToeicTranscript.Content(c.ConversationText, c.Audio, c.Explanation, c.Questions), c.Tags, c.ConversationText)).ToList(),
       r.SkipErrors, "Conversation", x => new Part3ImportOut(x.Imported, x.Skipped, x.Errors, x.ImportedItems.Select(ToeicTranscript.Part3)), ct);
 }
 
@@ -154,7 +156,7 @@ public class ListPart4(IMediator m) : Endpoint<ToeicListRequest, IResult>
 {
   public override void Configure() { Get(ToeicTranscript.Part4Path); Tags("Toeic.Part4"); Summary(s => s.Summary = "List Part 4 talks (search, tags = all of, paged)"); }
   public override Task<IResult> ExecuteAsync(ToeicListRequest r, CancellationToken ct) =>
-    ToeicHttp.List(m, ToeicPart.Part4, r, s => new Part4Summary(s.Id, s.AudioUrl, ToeicHttp.Preview(s.Text), ToeicHttp.Tags(s.Tags), s.QuestionCount), ct);
+    ToeicHttp.List(m, ToeicPart.Part4, r, s => new Part4Summary(s.Id, s.HasAudio, ToeicHttp.Preview(s.Text), ToeicHttp.Tags(s.Tags), s.QuestionCount), ct);
 }
 
 public class ImportPart4(IMediator m) : Endpoint<Part4ImportRequest, IResult>
@@ -162,6 +164,6 @@ public class ImportPart4(IMediator m) : Endpoint<Part4ImportRequest, IResult>
   public override void Configure() { Post(ToeicTranscript.Part4Path + "/import"); Tags("Toeic.Part4"); Summary(s => s.Summary = "Import Part 4 talks"); }
   public override Task<IResult> ExecuteAsync(Part4ImportRequest r, CancellationToken ct) =>
     ToeicHttp.Import(m, ToeicPart.Part4,
-      r.Talks.Select(t => new ToeicImportItem(ToeicTranscript.Content(t.TalkText, t.AudioUrl, t.Explanation, t.Questions), t.Tags, t.TalkText)).ToList(),
+      r.Talks.Select(t => new ToeicImportItem(ToeicTranscript.Content(t.TalkText, t.Audio, t.Explanation, t.Questions), t.Tags, t.TalkText)).ToList(),
       r.SkipErrors, "Talk", x => new Part4ImportOut(x.Imported, x.Skipped, x.Errors, x.ImportedItems.Select(ToeicTranscript.Part4)), ct);
 }

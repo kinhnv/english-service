@@ -1,3 +1,4 @@
+using EnglishService.Core.DictionaryWordAggregate;
 using EnglishService.Core.EnglishAggregate;
 using EnglishService.Core.KnowledgeAggregate;
 using EnglishService.Core.ToeicAggregate;
@@ -14,8 +15,10 @@ public class ToeicItemConfiguration : IEntityTypeConfiguration<ToeicItem>
     b.Property(e => e.Id).HasValueGenerator<VogenIdValueGenerator<AppDbContext, ToeicItem, ToeicItemId>>().HasVogenConversion().IsRequired();
     b.Property(e => e.Part).HasConversion(p => p.Value, v => ToeicPart.FromValue(v)).IsRequired();
     b.Property(e => e.Title).HasMaxLength(500);
-    b.Property(e => e.ImageUrl).HasMaxLength(2000);
-    b.Property(e => e.AudioUrl).HasMaxLength(2000);
+    b.Property(e => e.Image); // varbinary(max): the part 1 photograph itself
+    b.Property(e => e.ImageContentType).HasMaxLength(100);
+    b.Property(e => e.Audio); // varbinary(max): the audio file itself
+    b.Property(e => e.AudioContentType).HasMaxLength(100);
     b.Property(e => e.Explanation).HasMaxLength(4000);
     b.Property(e => e.IdempotencyKey).HasMaxLength(64).IsRequired();
     b.HasIndex(e => new { e.Part, e.IdempotencyKey }).IsUnique();
@@ -53,6 +56,8 @@ public class ToeicQuestionConfiguration : IEntityTypeConfiguration<ToeicQuestion
     b.Property(e => e.Explanation).HasMaxLength(4000);
     b.HasMany(e => e.Answers).WithOne().HasForeignKey("ToeicQuestionId").OnDelete(DeleteBehavior.Cascade);
     b.Navigation(e => e.Answers).UsePropertyAccessMode(PropertyAccessMode.Field);
+    b.HasMany(e => e.Words).WithOne().HasForeignKey("ToeicQuestionId").OnDelete(DeleteBehavior.Cascade);
+    b.Navigation(e => e.Words).UsePropertyAccessMode(PropertyAccessMode.Field);
   }
 }
 
@@ -64,6 +69,19 @@ public class ToeicAnswerConfiguration : IEntityTypeConfiguration<ToeicAnswer>
     b.Property(e => e.Id).HasValueGenerator<VogenIdValueGenerator<AppDbContext, ToeicAnswer, ToeicAnswerId>>().HasVogenConversion().IsRequired();
     b.Property<ToeicQuestionId>("ToeicQuestionId").HasVogenConversion();
     b.Property(e => e.Text).HasMaxLength(500).IsRequired();
+  }
+}
+
+public class ToeicQuestionWordConfiguration : IEntityTypeConfiguration<ToeicQuestionWord>
+{
+  public void Configure(EntityTypeBuilder<ToeicQuestionWord> b)
+  {
+    b.ToTable("ToeicQuestionWords");
+    b.Property<ToeicQuestionId>("ToeicQuestionId").HasVogenConversion();
+    b.Property(e => e.DictionaryWordId).HasVogenConversion();
+    b.HasKey("ToeicQuestionId", nameof(ToeicQuestionWord.DictionaryWordId));
+    // A deleted word drops its links.
+    b.HasOne(e => e.Word).WithMany().HasForeignKey(e => e.DictionaryWordId).OnDelete(DeleteBehavior.Cascade);
   }
 }
 

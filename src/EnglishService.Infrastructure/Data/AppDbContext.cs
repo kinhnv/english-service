@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using EnglishService.Core.DictionaryWordAggregate;
 using EnglishService.Core.EnglishAggregate;
 using EnglishService.Core.KnowledgeAggregate;
-using EnglishService.Core.MediaAggregate;
 using EnglishService.Core.ToeicAggregate;
 
 namespace EnglishService.Infrastructure.Data;
@@ -12,8 +11,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
   // Replica (Kafka my-assistant.knowledge-topic): id + title only
   public DbSet<KnowledgeTopic> KnowledgeTopics => Set<KnowledgeTopic>();
 
-  /// <summary>TOEIC images (part 1) and audio (parts 1–4), served at /api/media/{id}.</summary>
-  public DbSet<MediaFile> MediaFiles => Set<MediaFile>();
 
   public DbSet<DictionaryWord> DictionaryWords => Set<DictionaryWord>();
   public DbSet<DictionaryWordTag> DictionaryWordTags => Set<DictionaryWordTag>();

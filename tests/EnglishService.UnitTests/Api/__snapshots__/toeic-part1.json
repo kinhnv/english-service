@@ -13,8 +13,8 @@
       "items": [
         {
           "id": "#1",
-          "imageUrl": "https://img/1.png",
-          "audioUrl": "https://aud/1.mp3",
+          "hasImage": true,
+          "hasAudio": true,
           "explanation": "e",
           "tags": [
             {
@@ -42,8 +42,8 @@
       "items": [
         {
           "id": "#1",
-          "imageUrl": "https://img/1.png",
-          "audioUrl": "https://aud/1.mp3",
+          "hasImage": true,
+          "hasAudio": true,
           "explanation": "e",
           "tags": [
             {
@@ -61,8 +61,8 @@
     "status": 200,
     "body": {
       "id": "#1",
-      "imageUrl": "https://img/1.png",
-      "audioUrl": "https://aud/1.mp3",
+      "hasImage": true,
+      "hasAudio": true,
       "explanation": "e",
       "tags": [
         {
@@ -92,6 +92,13 @@
           "isCorrect": false
         }
       ],
+      "words": [
+        {
+          "id": "#1",
+          "word": "office",
+          "wordType": "Noun"
+        }
+      ],
       "knowledgeTopics": [
         {
           "id": "#1",
@@ -99,6 +106,16 @@
         }
       ]
     }
+  },
+  {
+    "step": "image-file",
+    "status": 200,
+    "body": null
+  },
+  {
+    "step": "audio-file",
+    "status": 200,
+    "body": null
   },
   {
     "step": "tags-after-create",
@@ -114,6 +131,34 @@
     }
   },
   {
+    "step": "word-links",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "word": "office",
+      "wordType": "Noun",
+      "pronunciation": null,
+      "vietnameseMeaning": "văn phòng",
+      "rootWordId": null,
+      "rootWord": null,
+      "derivedWords": [],
+      "tags": [],
+      "toeicQuestions": [
+        {
+          "part": 1,
+          "itemId": "#1",
+          "questionId": "#1",
+          "questionText": null
+        }
+      ]
+    }
+  },
+  {
+    "step": "create-unknown-word",
+    "status": 400,
+    "body": null
+  },
+  {
     "step": "update",
     "status": 200,
     "body": {}
@@ -123,8 +168,8 @@
     "status": 200,
     "body": {
       "id": "#1",
-      "imageUrl": "https://img/2.png",
-      "audioUrl": null,
+      "hasImage": true,
+      "hasAudio": true,
       "explanation": "e2",
       "tags": [],
       "answers": [
@@ -149,8 +194,14 @@
           "isCorrect": true
         }
       ],
+      "words": [],
       "knowledgeTopics": []
     }
+  },
+  {
+    "step": "audio-file-after-update",
+    "status": 200,
+    "body": null
   },
   {
     "step": "update-invalid",
@@ -171,7 +222,7 @@
       "errors": [
         {
           "index": 1,
-          "text": " / ",
+          "text": "",
           "reason": "Image is required."
         }
       ]
@@ -184,15 +235,15 @@
       "items": [
         {
           "id": "#1",
-          "imageUrl": "https://img/2.png",
-          "audioUrl": null,
+          "hasImage": true,
+          "hasAudio": true,
           "explanation": "e2",
           "tags": []
         },
         {
           "id": "#2",
-          "imageUrl": "https://img/i.png",
-          "audioUrl": "https://aud/i.mp3",
+          "hasImage": true,
+          "hasAudio": true,
           "explanation": "ie",
           "tags": [
             {
@@ -236,12 +287,12 @@
       "errors": [
         {
           "index": 1,
-          "text": " / ",
+          "text": "",
           "reason": "Image is required."
         },
         {
           "index": 0,
-          "text": "https://img/i.png / https://aud/i.mp3",
+          "text": "ie",
           "reason": "Question already exists in database"
         }
       ]
@@ -274,8 +325,8 @@
       "items": [
         {
           "id": "#2",
-          "imageUrl": "https://img/i.png",
-          "audioUrl": "https://aud/i.mp3",
+          "hasImage": true,
+          "hasAudio": true,
           "explanation": "ie",
           "tags": [
             {

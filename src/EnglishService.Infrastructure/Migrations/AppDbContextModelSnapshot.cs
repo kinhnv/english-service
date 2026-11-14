@@ -114,33 +114,6 @@ namespace EnglishService.Infrastructure.Migrations
                     b.ToTable("KnowledgeTopics");
                 });
 
-            modelBuilder.Entity("EnglishService.Core.MediaAggregate.MediaFile", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ContentType")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<byte[]>("Data")
-                        .IsRequired()
-                        .HasColumnType("varbinary(max)");
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasMaxLength(260)
-                        .HasColumnType("nvarchar(260)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("MediaFiles");
-                });
-
             modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicAnswer", b =>
                 {
                     b.Property<int>("Id")
@@ -172,9 +145,12 @@ namespace EnglishService.Infrastructure.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("int");
 
-                    b.Property<string>("AudioUrl")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                    b.Property<byte[]>("Audio")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("AudioContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -188,9 +164,12 @@ namespace EnglishService.Infrastructure.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
-                    b.Property<string>("ImageUrl")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                    b.Property<byte[]>("Image")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ImageContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("Part")
                         .HasColumnType("int");
@@ -298,6 +277,21 @@ namespace EnglishService.Infrastructure.Migrations
                     b.ToTable("ToeicItemQuestions", (string)null);
                 });
 
+            modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicQuestionWord", b =>
+                {
+                    b.Property<int>("ToeicQuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DictionaryWordId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ToeicQuestionId", "DictionaryWordId");
+
+                    b.HasIndex("DictionaryWordId");
+
+                    b.ToTable("ToeicQuestionWords", (string)null);
+                });
+
             modelBuilder.Entity("EnglishService.Core.DictionaryWordAggregate.DictionaryWord", b =>
                 {
                     b.HasOne("EnglishService.Core.DictionaryWordAggregate.DictionaryWord", "RootWord")
@@ -386,6 +380,23 @@ namespace EnglishService.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicQuestionWord", b =>
+                {
+                    b.HasOne("EnglishService.Core.DictionaryWordAggregate.DictionaryWord", "Word")
+                        .WithMany()
+                        .HasForeignKey("DictionaryWordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EnglishService.Core.ToeicAggregate.ToeicQuestion", null)
+                        .WithMany("Words")
+                        .HasForeignKey("ToeicQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Word");
+                });
+
             modelBuilder.Entity("EnglishService.Core.DictionaryWordAggregate.DictionaryWord", b =>
                 {
                     b.Navigation("DerivedWords");
@@ -407,6 +418,8 @@ namespace EnglishService.Infrastructure.Migrations
             modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicQuestion", b =>
                 {
                     b.Navigation("Answers");
+
+                    b.Navigation("Words");
                 });
 #pragma warning restore 612, 618
         }

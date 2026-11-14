@@ -1,3 +1,4 @@
+using EnglishService.Core.ToeicAggregate;
 using Microsoft.EntityFrameworkCore;
 using EnglishService.Core.DictionaryWordAggregate;
 using EnglishService.UseCases.Dictionary;
@@ -19,6 +20,13 @@ public class GetDictionaryWordByIdQueryService(AppDbContext _db) : IGetDictionar
 
         if (entity == null) return null;
 
+        var questions = await (
+            from q in _db.ToeicQuestions.AsNoTracking()
+            where q.Words.Any(w => w.DictionaryWordId == entity.Id)
+            join i in _db.ToeicItems.AsNoTracking() on EF.Property<ToeicItemId>(q, "ToeicItemId") equals i.Id
+            orderby i.Id, q.OrderIndex
+            select new { i.Part, ItemId = i.Id, QuestionId = q.Id, q.Text }).ToListAsync(ct);
+
         return new DictionaryWordDetailDto(
             entity.Id.Value,
             entity.Word,
@@ -32,7 +40,8 @@ public class GetDictionaryWordByIdQueryService(AppDbContext _db) : IGetDictionar
             entity.DerivedWords.Select(dw => new DictionaryWordSummaryDto(dw.Id.Value, dw.Word, dw.WordType.Name)).ToList(),
             entity.Tags.Select(wt => new DictionaryWordTagDto(
                 wt.Tag.Id.Value,
-                wt.Tag.Name)).ToList()
+                wt.Tag.Name)).ToList(),
+            questions.Select(q => new WordToeicQuestionDto(q.Part.Value, q.ItemId.Value, q.QuestionId.Value, q.Text)).ToList()
         );
     }
 }
