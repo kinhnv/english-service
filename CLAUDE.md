@@ -1,11 +1,13 @@
 # english-service — Claude Instructions
 
-English **content** API (admin only — learner features were removed 2026-11-14): **dictionary** words, **tags**, **TOEIC** items of parts 1–7, TOEIC media.
-Also owns **TOEIC media** (`MediaFiles`: part 1 images, part 1–4 audio; upload `POST /api/toeic/media/upload`, served anonymously at `/api/media/{id}`; URLs built from `MediaStorage:PublicBaseUrl` = the BFF). Kid English is in `kid-english-service`.
+English **content** API: **dictionary** words, **tags**, **TOEIC** items of parts 1–7 (admin, through One Portal English),
+plus per-user **word scores** for the English learning PWA (`WordScores`, `ScoreSyncBatches`; `Learning*` code).
+Kid English is in `kid-english-service`.
 
 **Internal service** (no ingress): `http://english-service.services.svc.cluster.local/english-service` (path base `/english-service`).
-The only caller is the BFF `one-portal-english-be` (repo `i3rothers/one-portal-english`), which verifies the Firebase token, resolves the
-shared user id with user-service and sends `X-User-Id`, `X-User-Firebase-Uid`, `X-User-Email`. `InternalUserAuthHandler`
+Callers are the BFFs `one-portal-english-be` (repo `i3rothers/one-portal-english`, admin) and `english-be` (repo
+`i3rothers/english`, learning PWA: only `GET /api/english/app/content` and `POST /api/english/app/scores/sync`). Each
+verifies the Firebase token, resolves the shared user id with user-service and sends `X-User-Id`, `X-User-Firebase-Uid`, `X-User-Email`. `InternalUserAuthHandler`
 trusts those headers — **never expose this service publicly** (no ingress, no CORS).
 
 ## Stack / layout
@@ -30,6 +32,10 @@ AudioUrl, Explanation), Passages (part 7), Questions → Answers, tag and knowle
 the whole item and edit children in place (ids stable). The seven REST resources (`Web/Toeic/Part*Endpoints.cs`) keep
 their routes and JSON and map to the same commands (`UseCases/Toeic/ToeicItems.cs`, `ImportToeicItems.cs`).
 Root words must exist, not be the word itself and not form a cycle (`Dictionary/RootWordRules`).
+
+**Learning scores** (`Infrastructure/Services/LearningService`): the PWA sends score **deltas** in a batch with a
+client-made `batchId`; the batch row and the score changes commit in one `SaveChanges`, so a retried batch is applied
+once. `UserId` is the `X-User-Id` value (no user replica). Deleting a word deletes its scores.
 
 **API contract tests** (`tests/.../Api`, snapshots in `__snapshots__`) run the real app on SQL Server with the real
 migrations: `MSSQL_TEST_CONNECTION="Server=localhost,14333;User Id=sa;Password=…;TrustServerCertificate=true" dotnet test`

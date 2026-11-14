@@ -114,6 +114,43 @@ namespace EnglishService.Infrastructure.Migrations
                     b.ToTable("KnowledgeTopics");
                 });
 
+            modelBuilder.Entity("EnglishService.Core.LearningAggregate.ScoreSyncBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ScoreSyncBatches");
+                });
+
+            modelBuilder.Entity("EnglishService.Core.LearningAggregate.WordScore", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WordId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "WordId");
+
+                    b.HasIndex("WordId");
+
+                    b.ToTable("WordScores");
+                });
+
             modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicAnswer", b =>
                 {
                     b.Property<int>("Id")
@@ -317,6 +354,15 @@ namespace EnglishService.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("EnglishService.Core.LearningAggregate.WordScore", b =>
+                {
+                    b.HasOne("EnglishService.Core.DictionaryWordAggregate.DictionaryWord", null)
+                        .WithMany()
+                        .HasForeignKey("WordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicAnswer", b =>

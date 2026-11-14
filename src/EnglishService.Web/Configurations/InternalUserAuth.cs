@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 namespace EnglishService.Web.Configurations;
 
 /// <summary>
-/// The service is internal (ClusterIP, no ingress): the BFF (one-portal-english-be) verifies the Firebase token and
+/// The service is internal (ClusterIP, no ingress): a BFF (one-portal-english-be, english-be) verifies the Firebase token and
 /// sends the resolved user as <c>X-User-Id</c>, <c>X-User-Firebase-Uid</c>, <c>X-User-Email</c>. These headers are
 /// trusted as-is — never expose this service publicly.
 /// </summary>
@@ -28,8 +28,8 @@ public class InternalUserAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions
   }
 }
 
-/// <summary>Header and claim names of the user the BFF resolved. No data here is per user any more; the headers only
-/// prove the call came through the BFF (which verified the Firebase token).</summary>
+/// <summary>Header and claim names of the user the BFF resolved (verified Firebase token). The id keys the learning
+/// app's word scores; everything else only needs proof that the call came through a BFF.</summary>
 public static class InternalUser
 {
   public const string IdHeader = "X-User-Id";

@@ -32,6 +32,7 @@ public static class InfrastructureServiceExtensions
            .AddScoped<IListDictionaryWordsQueryService, ListDictionaryWordsQueryService>()
            .AddScoped<IGetDictionaryWordByIdQueryService, GetDictionaryWordByIdQueryService>()
            .AddScoped<IListTagsQueryService, ListTagsQueryService>()
+           .AddScoped<EnglishService.UseCases.Learning.ILearningService, LearningService>()
            .AddScoped<EnglishService.UseCases.Toeic.IToeicItemQueries, ToeicItemQueries>()
            .AddScoped<EnglishService.UseCases.Knowledge.IListKnowledgeTopicsQueryService, ListKnowledgeTopicsQueryService>()
            ;

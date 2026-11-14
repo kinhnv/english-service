@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using EnglishService.Core.DictionaryWordAggregate;
 using EnglishService.Core.EnglishAggregate;
 using EnglishService.Core.KnowledgeAggregate;
+using EnglishService.Core.LearningAggregate;
 using EnglishService.Core.ToeicAggregate;
 
 namespace EnglishService.Infrastructure.Data;
@@ -15,6 +16,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
   public DbSet<DictionaryWord> DictionaryWords => Set<DictionaryWord>();
   public DbSet<DictionaryWordTag> DictionaryWordTags => Set<DictionaryWordTag>();
   public DbSet<Tag> Tags => Set<Tag>();
+
+  /// <summary>Per-user word scores of the English learning PWA, and the sync batches already applied.</summary>
+  public DbSet<WordScore> WordScores => Set<WordScore>();
+  public DbSet<ScoreSyncBatch> ScoreSyncBatches => Set<ScoreSyncBatch>();
 
   /// <summary>TOEIC items of every part (questions, answers, passages, tag and knowledge links are owned by them).</summary>
   public DbSet<ToeicItem> ToeicItems => Set<ToeicItem>();
