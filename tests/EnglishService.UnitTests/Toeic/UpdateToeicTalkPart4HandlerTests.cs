@@ -12,7 +12,7 @@ public class UpdateToeicTalkPart4HandlerTests
 
     public UpdateToeicTalkPart4HandlerTests()
     {
-        _handler = new UpdateToeicTalkPart4Handler(_repo);
+        _handler = new UpdateToeicTalkPart4Handler(_repo, Substitute.For<EnglishService.UseCases.Common.IToeicHistory>());
     }
 
     private static ToeicTalkPart4 CreateTalkWithId(int id)

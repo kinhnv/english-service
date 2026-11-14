@@ -12,4 +12,11 @@ public class ToeicPart6Answer : EntityBase<ToeicPart6Answer, ToeicPart6AnswerId>
         Text = text;
         IsCorrect = isCorrect;
     }
+
+    /// <summary>In-place edit: keeps the id that quiz history and scores point to.</summary>
+    public void Update(string text, bool isCorrect)
+    {
+        Text = text;
+        IsCorrect = isCorrect;
+    }
 }

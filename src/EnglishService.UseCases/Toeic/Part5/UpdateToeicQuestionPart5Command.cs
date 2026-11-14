@@ -31,10 +31,10 @@ public class UpdateToeicQuestionPart5Handler(IRepository<ToeicQuestionPart5> _re
             return Result.NotFound();
 
         question.Update(command.Text, command.Explanation);
-
-        question.Answers.Clear();
-        foreach (var answer in answers)
-            question.Answers.Add(new ToeicAnswer(question.Id, answer.Text, answer.IsCorrect));
+        // In place: answer ids are referenced by quiz history.
+        ChildSync.Sync(question.Answers, a => a.Id.IsInitialized() ? a.Id.Value : int.MaxValue, answers,
+            (a, _) => new ToeicAnswer(question.Id, a.Text, a.IsCorrect),
+            (e, a, _) => e.Update(a.Text, a.IsCorrect));
 
         question.RecomputeIdempotencyKey(answers.Select(a => a.Text));
 

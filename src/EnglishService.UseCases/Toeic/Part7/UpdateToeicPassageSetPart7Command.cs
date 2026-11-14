@@ -15,7 +15,8 @@ public record UpdateToeicPassageSetPart7Command(
 ) : ICommand<Result>;
 
 public class UpdateToeicPassageSetPart7Handler(
-    IRepository<ToeicPassageSetPart7> _repository
+    IRepository<ToeicPassageSetPart7> _repository,
+    IToeicHistory _history
 ) : ICommandHandler<UpdateToeicPassageSetPart7Command, Result>
 {
     public async ValueTask<Result> Handle(UpdateToeicPassageSetPart7Command command, CancellationToken ct)
@@ -47,8 +48,8 @@ public class UpdateToeicPassageSetPart7Handler(
 
         set.Update(passageCount, command.Explanation);
 
-        set.Passages.Clear();
-        foreach (var p in passages)
+        var parsed = new List<(PassagePart7Input Input, PassagePart7Type Type)>();
+        foreach (var p in passages.OrderBy(p => p.OrderIndex))
         {
             PassagePart7Type passageType;
             if (PassagePart7Type.TryFromName(p.PassageType, true, out var pt))
@@ -57,20 +58,33 @@ public class UpdateToeicPassageSetPart7Handler(
                 passageType = ptv;
             else
                 return Result.Invalid(new ValidationError($"Unrecognized PassageType: {p.PassageType}"));
-
-            set.Passages.Add(new ToeicPassagePart7(set.Id, p.OrderIndex, passageType, p.PassageTitle, p.PassageText));
+            parsed.Add((p, passageType));
         }
+        ChildSync.Sync(set.Passages, x => x.OrderIndex, parsed,
+            (x, _) => new ToeicPassagePart7(set.Id, x.Input.OrderIndex, x.Type, x.Input.PassageTitle, x.Input.PassageText),
+            (e, x, _) => e.Update(x.Input.OrderIndex, x.Type, x.Input.PassageTitle, x.Input.PassageText));
 
         set.RecomputeIdempotencyKey();
 
-        set.Questions.Clear();
-        foreach (var q in questions)
-        {
-            var question = new ToeicQuestionPart7(set.Id, q.OrderIndex, q.QuestionText, q.Explanation);
-            foreach (var a in q.Answers)
-                question.Answers.Add(new ToeicPart7Answer(question.Id, a.Text, a.IsCorrect));
-            set.Questions.Add(question);
-        }
+        // In place (by OrderIndex): question and answer ids are referenced by quiz history and scores.
+        var removed = ChildSync.Sync(set.Questions, q => q.OrderIndex, questions.OrderBy(q => q.OrderIndex).ToList(),
+            (q, _) =>
+            {
+                var question = new ToeicQuestionPart7(set.Id, q.OrderIndex, q.QuestionText, q.Explanation);
+                foreach (var a in q.Answers)
+                    question.Answers.Add(new ToeicPart7Answer(question.Id, a.Text, a.IsCorrect));
+                return question;
+            },
+            (question, q, _) =>
+            {
+                question.Update(q.OrderIndex, q.QuestionText, q.Explanation);
+                ChildSync.Sync(question.Answers, a => a.Id.IsInitialized() ? a.Id.Value : int.MaxValue, q.Answers.ToList(),
+                    (a, _) => new ToeicPart7Answer(question.Id, a.Text, a.IsCorrect),
+                    (e, a, _) => e.Update(a.Text, a.IsCorrect));
+            });
+        var removedIds = removed.Select(q => q.Id).ToList();
+        if (removedIds.Count > 0 && await _history.AnyAnswerAsync<Part7QuizSessionAnswer>(a => removedIds.Contains(a.ToeicQuestionPart7Id), ct))
+            return Result.Conflict(ToeicHistoryErrors.InUse);
 
         set.ToeicPart7Tags.Clear();
         foreach (var tagId in command.TagIds.Distinct())

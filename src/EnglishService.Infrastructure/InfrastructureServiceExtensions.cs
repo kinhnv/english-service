@@ -58,6 +58,7 @@ public static class InfrastructureServiceExtensions
 
     services.AddHttpContextAccessor();
     services.AddScoped<ICurrentUserService, CurrentUserService>();
+    services.AddScoped<EnglishService.UseCases.Common.IToeicHistory, ToeicHistory>();
 
     services.Configure<KafkaOptions>(config.GetSection(KafkaOptions.SectionName));
     services.AddSingleton<IDictionaryQuizSessionPublisher, KafkaDictionaryQuizSessionPublisher>();

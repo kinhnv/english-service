@@ -14,7 +14,7 @@ public class UpdateToeicConversationPart3HandlerTests
 
     public UpdateToeicConversationPart3HandlerTests()
     {
-        _handler = new UpdateToeicConversationPart3Handler(_repo.Object, _tagRepo.Object, _knowledgeTopicRepo.Object);
+        _handler = new UpdateToeicConversationPart3Handler(_repo.Object, _tagRepo.Object, _knowledgeTopicRepo.Object, new Mock<EnglishService.UseCases.Common.IToeicHistory>().Object);
     }
 
     private static ToeicConversationPart3 CreateEntityWithId(int id)

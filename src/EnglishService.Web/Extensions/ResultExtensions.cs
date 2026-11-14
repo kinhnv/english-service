@@ -26,7 +26,7 @@ public static class ResultExtensions
       _ => TypedResults.Problem(
         title: "Create failed",
         detail: string.Join("; ", result.Errors),
-        statusCode: StatusCodes.Status400BadRequest)
+        statusCode: result.Status == ResultStatus.Conflict ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest)
     };
   }
 
@@ -63,7 +63,7 @@ public static class ResultExtensions
       _ => TypedResults.Problem(
         title: "Delete failed",
         detail: string.Join("; ", result.Errors),
-        statusCode: StatusCodes.Status400BadRequest)
+        statusCode: result.Status == ResultStatus.Conflict ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest)
     };
   }
 
@@ -81,7 +81,7 @@ public static class ResultExtensions
       _ => TypedResults.Problem(
         title: "Delete failed",
         detail: string.Join("; ", result.Errors),
-        statusCode: StatusCodes.Status400BadRequest)
+        statusCode: result.Status == ResultStatus.Conflict ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest)
     };
   }
 
@@ -106,7 +106,7 @@ public static class ResultExtensions
       _ => TypedResults.Problem(
         title: "Update failed",
         detail: string.Join("; ", result.Errors),
-        statusCode: StatusCodes.Status400BadRequest)
+        statusCode: result.Status == ResultStatus.Conflict ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest)
     };
   }
 
@@ -125,7 +125,7 @@ public static class ResultExtensions
       _ => TypedResults.Problem(
         title: $"{operationName} failed",
         detail: string.Join("; ", result.Errors),
-        statusCode: StatusCodes.Status400BadRequest)
+        statusCode: result.Status == ResultStatus.Conflict ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest)
     };
   }
 

@@ -10,7 +10,7 @@ public class UpdateToeicPassagePart6HandlerTests
 
     public UpdateToeicPassagePart6HandlerTests()
     {
-        _handler = new UpdateToeicPassagePart6Handler(_repo);
+        _handler = new UpdateToeicPassagePart6Handler(_repo, Substitute.For<EnglishService.UseCases.Common.IToeicHistory>());
     }
 
     private static ToeicPassagePart6 CreatePassageWithId(int id)

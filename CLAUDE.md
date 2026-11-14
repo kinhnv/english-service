@@ -25,6 +25,12 @@ tests/EnglishService.UnitTests
 **Migrations:** `dotnet ef migrations add <Name> -p src/EnglishService.Infrastructure -s src/EnglishService.Infrastructure -o Migrations`.
 **Test:** `dotnet test EnglishService.slnx`.
 
+**Editing content keeps child ids.** Quiz history (session answers, FK restrict) and per-user scores (cascade) point at
+question and answer ids, so updates edit children in place (`UseCases/Common/ChildSync`: pair by order, update, add,
+remove the surplus) — never clear-and-recreate. Removing or deleting a question that has history answers 409
+(`IToeicHistory`, `Result.Conflict`, mapped to 409 in `Web/Extensions/ResultExtensions`). Root words must exist, not be the
+word itself and not form a cycle (`Dictionary/RootWordRules`).
+
 DateTime convention: `DateTime` (not `DateTimeOffset`), stored as UTC+7: `DateTime.UtcNow.AddHours(7)`.
 
 ## Data shared with MyAssistant (Kafka, compacted topics, protobuf + Schema Registry, key = id, null = delete)

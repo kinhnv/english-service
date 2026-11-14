@@ -25,6 +25,12 @@ public class UpdateDictionaryWordHandler(IRepository<DictionaryWord> _repo)
             return Result.NotFound();
 
         entity.Update(command.Word, WordType.FromName(command.WordType, false), command.Pronunciation, command.VietnameseMeaning);
+        if (command.RootWordId.HasValue)
+        {
+            var rootId = DictionaryWordId.From(command.RootWordId.Value);
+            if (await RootWordRules.CheckAsync(_repo, entity.Id, rootId, ct) is { } error)
+                return Result.Invalid(error);
+        }
         entity.SetRootWord(command.RootWordId.HasValue ? DictionaryWordId.From(command.RootWordId.Value) : null);
 
         entity.ClearTags();

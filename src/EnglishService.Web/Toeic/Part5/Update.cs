@@ -57,7 +57,7 @@ public class UpdateToeicQuestionPart5Endpoint(IMediator mediator)
             _ => TypedResults.Problem(
                 title: "Update failed",
                 detail: string.Join("; ", result.Errors),
-                statusCode: StatusCodes.Status400BadRequest)
+                statusCode: result.Status == ResultStatus.Conflict ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest)
         };
     }
 }

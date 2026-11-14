@@ -29,4 +29,13 @@ public class ToeicPassagePart7 : EntityBase<ToeicPassagePart7, ToeicPassagePart7
         CreatedAt = DateTime.UtcNow.AddHours(7);
         UpdatedAt = DateTime.UtcNow.AddHours(7);
     }
+
+    public void Update(int orderIndex, PassagePart7Type passageType, string? passageTitle, string passageText)
+    {
+        OrderIndex = orderIndex;
+        PassageType = passageType;
+        PassageTitle = passageTitle;
+        PassageText = passageText;
+        UpdatedAt = DateTime.UtcNow.AddHours(7);
+    }
 }

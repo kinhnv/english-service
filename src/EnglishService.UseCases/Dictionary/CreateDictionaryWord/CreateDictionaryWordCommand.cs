@@ -24,7 +24,10 @@ public class CreateDictionaryWordHandler(IRepository<DictionaryWord> _wordRepo)
 
         if (command.RootWordId.HasValue)
         {
-            entity.SetRootWord(DictionaryWordId.From(command.RootWordId.Value));
+            var rootId = DictionaryWordId.From(command.RootWordId.Value);
+            if (await RootWordRules.CheckAsync(_wordRepo, null, rootId, ct) is { } error)
+                return Result.Invalid(error);
+            entity.SetRootWord(rootId);
         }
 
         foreach (var tagId in command.TagIds)

@@ -18,7 +18,8 @@ public record UpdateToeicConversationPart3Command(
 public class UpdateToeicConversationPart3Handler(
     IRepository<ToeicConversationPart3> _repo,
     IReadRepository<Tag> _tagRepo,
-    IReadRepository<KnowledgeTopic> _knowledgeTopicRepo
+    IReadRepository<KnowledgeTopic> _knowledgeTopicRepo,
+    IToeicHistory _history
 ) : ICommandHandler<UpdateToeicConversationPart3Command, Result>
 {
     public async ValueTask<Result> Handle(UpdateToeicConversationPart3Command command, CancellationToken ct)
@@ -50,20 +51,28 @@ public class UpdateToeicConversationPart3Handler(
                 return Result.Invalid(new ValidationError($"KnowledgeTopic not found: {knowledgeTopicId}"));
         }
 
-        entity.Questions.Clear();
-        var index = 0;
-        foreach (var questionInput in command.Questions)
-        {
-            var answers = questionInput.Answers.ToList();
-            if (answers.Count != 4 || answers.Count(a => a.IsCorrect) != 1)
-                return Result.Invalid(new ValidationError("Each question must have exactly 4 answers with exactly 1 correct"));
+        if (command.Questions.Any(q => q.Answers.Count != 4 || q.Answers.Count(a => a.IsCorrect) != 1))
+            return Result.Invalid(new ValidationError("Each question must have exactly 4 answers with exactly 1 correct"));
 
-            var question = new ToeicQuestionPart3(entity.Id, index, questionInput.QuestionText, questionInput.Explanation);
-            foreach (var answerInput in answers)
-                question.Answers.Add(new ToeicPart3Answer(question.Id, answerInput.Text, answerInput.IsCorrect));
-            entity.Questions.Add(question);
-            index++;
-        }
+        // In place (by position): question and answer ids are referenced by quiz history and scores.
+        var removed = ChildSync.Sync(entity.Questions, q => q.OrderIndex, command.Questions,
+            (q, i) =>
+            {
+                var question = new ToeicQuestionPart3(entity.Id, i, q.QuestionText, q.Explanation);
+                foreach (var a in q.Answers)
+                    question.Answers.Add(new ToeicPart3Answer(question.Id, a.Text, a.IsCorrect));
+                return question;
+            },
+            (question, q, i) =>
+            {
+                question.Update(i, q.QuestionText, q.Explanation);
+                ChildSync.Sync(question.Answers, a => a.Id.IsInitialized() ? a.Id.Value : int.MaxValue, q.Answers,
+                    (a, _) => new ToeicPart3Answer(question.Id, a.Text, a.IsCorrect),
+                    (e, a, _) => e.Update(a.Text, a.IsCorrect));
+            });
+        var removedIds = removed.Select(q => q.Id).ToList();
+        if (removedIds.Count > 0 && await _history.AnyAnswerAsync<Part3QuizSessionAnswer>(a => removedIds.Contains(a.ToeicQuestionPart3Id), ct))
+            return Result.Conflict(ToeicHistoryErrors.InUse);
 
         entity.ToeicPart3Tags.Clear();
         foreach (var tagId in tagIds)

@@ -32,10 +32,10 @@ public class UpdateToeicQuestionPart1Handler(IRepository<ToeicQuestionPart1> _re
             return Result.NotFound();
 
         entity.Update(command.ImageUrl, command.AudioUrl, command.Explanation);
-
-        entity.Answers.Clear();
-        foreach (var answer in answers)
-            entity.Answers.Add(new ToeicPart1Answer(entity.Id, answer.Text, answer.IsCorrect));
+        // In place: answer ids are referenced by quiz history.
+        ChildSync.Sync(entity.Answers, a => a.Id.IsInitialized() ? a.Id.Value : int.MaxValue, answers,
+            (a, _) => new ToeicPart1Answer(entity.Id, a.Text, a.IsCorrect),
+            (e, a, _) => e.Update(a.Text, a.IsCorrect));
 
         entity.ToeicQuestionPart1Tags.Clear();
         var tagIds = command.TagIds.Distinct().ToArray();

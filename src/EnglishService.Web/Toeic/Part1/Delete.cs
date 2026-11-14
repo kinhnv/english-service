@@ -30,12 +30,12 @@ public class DeleteToeicQuestionPart1Endpoint(IMediator mediator)
             {
                 ResultStatus.Ok => TypedResults.NoContent(),
                 ResultStatus.NotFound => TypedResults.NotFound(),
-                _ => TypedResults.Problem(detail: string.Join("; ", result.Errors), statusCode: StatusCodes.Status400BadRequest)
+                _ => TypedResults.Problem(detail: string.Join("; ", result.Errors), statusCode: result.Status == ResultStatus.Conflict ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest)
             };
         }
         catch (DbUpdateException)
         {
-            return TypedResults.Problem(detail: "Question is referenced by other records", statusCode: StatusCodes.Status400BadRequest);
+            return TypedResults.Problem(detail: "Question is referenced by other records", statusCode: StatusCodes.Status409Conflict);
         }
     }
 }

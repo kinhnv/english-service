@@ -12,7 +12,7 @@ public class UpdateToeicPassageSetPart7HandlerTests
 
     public UpdateToeicPassageSetPart7HandlerTests()
     {
-        _handler = new UpdateToeicPassageSetPart7Handler(_repo);
+        _handler = new UpdateToeicPassageSetPart7Handler(_repo, Substitute.For<EnglishService.UseCases.Common.IToeicHistory>());
     }
 
     private static PassagePart7Input MakePassage(int order, string type = "Email")

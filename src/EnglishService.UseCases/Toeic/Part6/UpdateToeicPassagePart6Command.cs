@@ -16,7 +16,8 @@ public record UpdateToeicPassagePart6Command(
 ) : ICommand<Result>;
 
 public class UpdateToeicPassagePart6Handler(
-    IRepository<ToeicPassagePart6> _repository
+    IRepository<ToeicPassagePart6> _repository,
+    IToeicHistory _history
 ) : ICommandHandler<UpdateToeicPassagePart6Command, Result>
 {
     public async ValueTask<Result> Handle(UpdateToeicPassagePart6Command command, CancellationToken ct)
@@ -40,14 +41,25 @@ public class UpdateToeicPassagePart6Handler(
 
         passage.Update(command.PassageTitle, command.PassageText, command.Explanation);
 
-        passage.Questions.Clear();
-        foreach (var q in command.Questions)
-        {
-            var question = new ToeicQuestionPart6(passage.Id, q.OrderIndex, q.Explanation);
-            foreach (var a in q.Answers)
-                question.Answers.Add(new ToeicPart6Answer(question.Id, a.Text, a.IsCorrect));
-            passage.Questions.Add(question);
-        }
+        // In place (by OrderIndex): question and answer ids are referenced by quiz history and scores.
+        var removed = ChildSync.Sync(passage.Questions, q => q.OrderIndex, command.Questions.OrderBy(q => q.OrderIndex).ToList(),
+            (q, _) =>
+            {
+                var question = new ToeicQuestionPart6(passage.Id, q.OrderIndex, q.Explanation);
+                foreach (var a in q.Answers)
+                    question.Answers.Add(new ToeicPart6Answer(question.Id, a.Text, a.IsCorrect));
+                return question;
+            },
+            (question, q, _) =>
+            {
+                question.Update(q.OrderIndex, q.Explanation);
+                ChildSync.Sync(question.Answers, a => a.Id.IsInitialized() ? a.Id.Value : int.MaxValue, q.Answers.ToList(),
+                    (a, _) => new ToeicPart6Answer(question.Id, a.Text, a.IsCorrect),
+                    (e, a, _) => e.Update(a.Text, a.IsCorrect));
+            });
+        var removedIds = removed.Select(q => q.Id).ToList();
+        if (removedIds.Count > 0 && await _history.AnyAnswerAsync<Part6QuizSessionAnswer>(a => removedIds.Contains(a.ToeicQuestionPart6Id), ct))
+            return Result.Conflict(ToeicHistoryErrors.InUse);
 
         passage.ToeicPart6Tags.Clear();
         foreach (var tagId in command.TagIds.Distinct())
