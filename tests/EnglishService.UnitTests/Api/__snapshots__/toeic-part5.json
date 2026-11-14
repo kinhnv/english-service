@@ -20,8 +20,7 @@
               "name": "Office"
             }
           ],
-          "hasExplanation": true,
-          "score": 0
+          "hasExplanation": true
         }
       ],
       "totalCount": 1
@@ -37,12 +36,22 @@
   },
   {
     "step": "list-by-tag",
-    "status": 500,
+    "status": 200,
     "body": {
-      "status": "Internal Server Error!",
-      "code": 500,
-      "reason": "The LINQ expression 'DbSet<ToeicQuestionPart5Tag>()\n    .Where(t0 => EF.Property<ToeicQuestionPart5Id?>(StructuralTypeShaperExpression(\n        StructuralType: EnglishService.Core.ToeicAggregate.ToeicQuestionPart5\n        ValueBufferExpression: ProjectionBindingExpression: EmptyProjectionMember\n        IsNullable: False), \"Id\") != null && object.Equals(\n        objA: (object)EF.Property<ToeicQuestionPart5Id?>(StructuralTypeShaperExpression(\n            StructuralType: EnglishService.Core.ToeicAggregate.ToeicQuestionPart5\n            ValueBufferExpression: ProjectionBindingExpression: EmptyProjectionMember\n            IsNullable: False), \"Id\"), \n        objB: (object)EF.Property<ToeicQuestionPart5Id?>(t0, \"ToeicQuestionPart5Id\")))\n    .Any(t0 => t0.TagId == TagId.From((int)ProjectionBindingExpression: EmptyProjectionMember))' could not be translated. Additional information: Translation of method 'EnglishService.Core.EnglishAggregate.TagId.From' failed. If this method can be mapped to your custom function, see https://go.microsoft.com/fwlink/?linkid=2132413 for more information. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.",
-      "note": "See application log for stack trace."
+      "items": [
+        {
+          "id": "#1",
+          "text": "He ___ there.",
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Office"
+            }
+          ],
+          "hasExplanation": true
+        }
+      ],
+      "totalCount": 1
     }
   },
   {
@@ -153,9 +162,15 @@
     "step": "import",
     "status": 200,
     "body": {
-      "imported": 2,
-      "skipped": 0,
-      "errors": [],
+      "imported": 1,
+      "skipped": 1,
+      "errors": [
+        {
+          "index": 1,
+          "text": "",
+          "reason": "Question 1 needs its text."
+        }
+      ],
       "importedQuestions": [
         {
           "id": "#1",
@@ -182,30 +197,6 @@
               "isCorrect": true
             }
           ]
-        },
-        {
-          "id": "#2",
-          "text": "",
-          "explanation": null,
-          "tags": [],
-          "answers": [
-            {
-              "text": "a0",
-              "isCorrect": true
-            },
-            {
-              "text": "a1",
-              "isCorrect": false
-            },
-            {
-              "text": "a2",
-              "isCorrect": false
-            },
-            {
-              "text": "a3",
-              "isCorrect": false
-            }
-          ]
         }
       ]
     }
@@ -219,8 +210,7 @@
           "id": "#1",
           "text": "She ___ here.",
           "tags": [],
-          "hasExplanation": false,
-          "score": 0
+          "hasExplanation": false
         },
         {
           "id": "#2",
@@ -231,18 +221,10 @@
               "name": "Office"
             }
           ],
-          "hasExplanation": true,
-          "score": 0
-        },
-        {
-          "id": "#3",
-          "text": "",
-          "tags": [],
-          "hasExplanation": false,
-          "score": 0
+          "hasExplanation": true
         }
       ],
-      "totalCount": 3
+      "totalCount": 2
     }
   },
   {
@@ -266,13 +248,13 @@
       "skipped": 2,
       "errors": [
         {
-          "index": 0,
-          "text": "Imported ___.",
-          "reason": "Question already exists in database"
-        },
-        {
           "index": 1,
           "text": "",
+          "reason": "Question 1 needs its text."
+        },
+        {
+          "index": 0,
+          "text": "Imported ___.",
           "reason": "Question already exists in database"
         }
       ],
@@ -308,18 +290,10 @@
           "id": "#2",
           "text": "Imported ___.",
           "tags": [],
-          "hasExplanation": true,
-          "score": 0
-        },
-        {
-          "id": "#3",
-          "text": "",
-          "tags": [],
-          "hasExplanation": false,
-          "score": 0
+          "hasExplanation": true
         }
       ],
-      "totalCount": 2
+      "totalCount": 1
     }
   }
 ]

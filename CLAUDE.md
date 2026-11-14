@@ -1,20 +1,19 @@
 # english-service — Claude Instructions
 
-English learning API split out of `i3rothers/my-assistant`: **dictionary** (words, quiz sessions), **tags**, **TOEIC** (parts 1–7, sessions).
+English **content** API (admin only — learner features were removed 2026-11-14): **dictionary** words, **tags**, **TOEIC** items of parts 1–7, TOEIC media.
 Also owns **TOEIC media** (`MediaFiles`: part 1 images, part 1–4 audio; upload `POST /api/toeic/media/upload`, served anonymously at `/api/media/{id}`; URLs built from `MediaStorage:PublicBaseUrl` = the BFF). Kid English is in `kid-english-service`.
 
 **Internal service** (no ingress): `http://english-service.servers.svc.cluster.local/english-service` (path base `/english-service`).
 The only caller is the BFF `one-portal-english-be` (repo `i3rothers/one-portal-english`), which verifies the Firebase token, resolves the
 shared user id with user-service and sends `X-User-Id`, `X-User-Firebase-Uid`, `X-User-Email`. `InternalUserAuthHandler`
-trusts those headers — **never expose this service publicly** (no ingress, no CORS). One-off script:
-`scripts/migrate-toeic-media.sql` (copies TOEIC media out of MyAssistant at the cut-over).
+trusts those headers — **never expose this service publicly** (no ingress, no CORS).
 
 ## Stack / layout
 
 .NET 10, FastEndpoints 7, Mediator.SourceGenerator 3, EF Core 10 + SQL Server (own DB `EnglishService`), internal header auth (`X-User-*` from the BFF), Vogen typed ids, Ardalis ecosystem — same Clean Architecture as MyAssistant:
 
 ```
-src/EnglishService.Core            aggregates (Dictionary*, EnglishAggregate=Tag, ToeicAggregate), replicas (UserAggregate, KnowledgeAggregate)
+src/EnglishService.Core            aggregates (Dictionary*, EnglishAggregate=Tag, ToeicAggregate), replica (KnowledgeAggregate), MediaAggregate
 src/EnglishService.UseCases        commands/queries
 src/EnglishService.Infrastructure  EF, query services, Kafka
 src/EnglishService.Web             endpoints
@@ -25,22 +24,24 @@ tests/EnglishService.UnitTests
 **Migrations:** `dotnet ef migrations add <Name> -p src/EnglishService.Infrastructure -s src/EnglishService.Infrastructure -o Migrations`.
 **Test:** `dotnet test EnglishService.slnx`.
 
-**Editing content keeps child ids.** Quiz history (session answers, FK restrict) and per-user scores (cascade) point at
-question and answer ids, so updates edit children in place (`UseCases/Common/ChildSync`: pair by order, update, add,
-remove the surplus) — never clear-and-recreate. Removing or deleting a question that has history answers 409
-(`IToeicHistory`, `Result.Conflict`, mapped to 409 in `Web/Extensions/ResultExtensions`). Root words must exist, not be the
-word itself and not form a cycle (`Dictionary/RootWordRules`).
+**TOEIC model**: one aggregate `ToeicItem` (Core/ToeicAggregate) for all parts — stimulus fields (Title, Text, ImageUrl,
+AudioUrl, Explanation), Passages (part 7), Questions → Answers, tag and knowledge links. **All per-part rules live in
+`ToeicPartRules`** (fields used, question/answer counts, part 6 blanks, idempotency key); `ToeicItem.Create/Update` validate
+the whole item and edit children in place (ids stable). The seven REST resources (`Web/Toeic/Part*Endpoints.cs`) keep
+their routes and JSON and map to the same commands (`UseCases/Toeic/ToeicItems.cs`, `ImportToeicItems.cs`).
+Root words must exist, not be the word itself and not form a cycle (`Dictionary/RootWordRules`).
+
+**API contract tests** (`tests/.../Api`, snapshots in `__snapshots__`) run the real app on SQL Server with the real
+migrations: `MSSQL_TEST_CONNECTION="Server=localhost,14333;User Id=sa;Password=…;TrustServerCertificate=true" dotnet test`
+(skipped without it). A changed response fails the test and writes `<name>.json.actual`; re-record deliberately with
+`UPDATE_SNAPSHOTS=1`.
 
 DateTime convention: `DateTime` (not `DateTimeOffset`), stored as UTC+7: `DateTime.UtcNow.AddHours(7)`.
 
-## Data shared with MyAssistant (Kafka, compacted topics, protobuf + Schema Registry, key = id, null = delete)
+## Kafka
 
-Partial table replicas — only the id plus the columns this service needs; never write to them from endpoints:
-- consumes `my-assistant.knowledge-topic` → `KnowledgeTopics(Id, Title)` — TOEIC ↔ knowledge links, titles, validation. Backfill: MyAssistant `POST /api/knowledge/topics/republish`.
-- consumes `user-service.user` (i3rothers/user-service) → `Users(Id, FirebaseUid, Email)` — ids shared by every service; user-service republishes all users on startup. A user not replicated yet is stored from the BFF's `X-User-*` headers (`CurrentUserService`).
-- produces `english.dictionary-quiz-session` (`Id, UserId, StartedAt, Score`) on quiz submit → MyAssistant's calendar Dictionary slots.
-
-`ReplicaConsumer` commits offsets only after saving. Kafka is off in Development (`Kafka:Enabled`).
+Consumes `my-assistant.knowledge-topic` (compacted, protobuf) → replica `KnowledgeTopics(Id, Title)` used to link TOEIC
+items; my-assistant is stopped, so the replica keeps its last state. Nothing is produced. Kafka is off in Development.
 
 ## CI/CD
 

@@ -2,7 +2,6 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
-using EnglishService.Infrastructure.Services;
 
 namespace EnglishService.Web.Configurations;
 
@@ -27,4 +26,16 @@ public class InternalUserAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions
       [new Claim(InternalUser.IdClaim, id), new Claim(InternalUser.FirebaseUidClaim, uid), new Claim(InternalUser.EmailClaim, email)], Scheme);
     return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme)));
   }
+}
+
+/// <summary>Header and claim names of the user the BFF resolved. No data here is per user any more; the headers only
+/// prove the call came through the BFF (which verified the Firebase token).</summary>
+public static class InternalUser
+{
+  public const string IdHeader = "X-User-Id";
+  public const string FirebaseUidHeader = "X-User-Firebase-Uid";
+  public const string EmailHeader = "X-User-Email";
+  public const string IdClaim = "x_user_id";
+  public const string FirebaseUidClaim = "user_id";
+  public const string EmailClaim = "email";
 }

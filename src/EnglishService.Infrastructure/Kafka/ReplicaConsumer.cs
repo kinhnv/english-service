@@ -2,21 +2,19 @@ using Confluent.Kafka;
 using Confluent.Kafka.SyncOverAsync;
 using Confluent.SchemaRegistry.Serdes;
 using EnglishService.Core.KnowledgeAggregate;
-using EnglishService.Core.UserAggregate;
 using EnglishService.Infrastructure.Kafka.Protos;
 using Microsoft.Extensions.Hosting;
 
 namespace EnglishService.Infrastructure.Kafka;
 
 /// <summary>
-/// Keeps the partial replicas of other services' tables (user-service Users: id/uid/email, MyAssistant KnowledgeTopics: id/title) in sync
+/// Keeps the partial replica of MyAssistant's KnowledgeTopics (id/title) in sync
 /// from compacted Kafka topics. Offsets are committed only after the row is saved, so a crash replays.
 /// </summary>
 public sealed class ReplicaConsumer(IOptions<KafkaOptions> options, IServiceScopeFactory scopes, ILogger<ReplicaConsumer> logger)
   : BackgroundService
 {
   private readonly IDeserializer<KnowledgeTopicState> _topicDeserializer = new ProtobufDeserializer<KnowledgeTopicState>().AsSyncOverAsync();
-  private readonly IDeserializer<UserState> _userDeserializer = new ProtobufDeserializer<UserState>().AsSyncOverAsync();
 
   protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
     Task.Run(() => Run(stoppingToken), stoppingToken);
@@ -31,7 +29,7 @@ public sealed class ReplicaConsumer(IOptions<KafkaOptions> options, IServiceScop
       AutoOffsetReset = AutoOffsetReset.Earliest,
       EnableAutoCommit = false,
     }).Build();
-    consumer.Subscribe([opts.KnowledgeTopicName, opts.UserTopicName]);
+    consumer.Subscribe([opts.KnowledgeTopicName]);
 
     while (!ct.IsCancellationRequested)
     {
@@ -67,8 +65,6 @@ public sealed class ReplicaConsumer(IOptions<KafkaOptions> options, IServiceScop
 
     if (record.Topic == opts.KnowledgeTopicName)
       await ApplyKnowledgeTopicAsync(db, id, value is null ? null : _topicDeserializer.Deserialize(value, false, context).Title, ct);
-    else if (record.Topic == opts.UserTopicName)
-      await ApplyUserAsync(db, id, value is null ? null : _userDeserializer.Deserialize(value, false, context), ct);
   }
 
   /// <summary>Upsert, or delete when <paramref name="title"/> is null (tombstone).</summary>
@@ -82,9 +78,4 @@ public sealed class ReplicaConsumer(IOptions<KafkaOptions> options, IServiceScop
     await db.SaveChangesAsync(ct);
   }
 
-  /// <summary>Upsert; deletes (tombstones) are ignored — per-user rows reference it.</summary>
-  public static async Task ApplyUserAsync(AppDbContext db, int id, UserState? state, CancellationToken ct)
-  {
-    if (state is not null) await Services.UserReplica.UpsertAsync(db, id, state.FirebaseUid, state.Email, ct);
-  }
 }

@@ -37,22 +37,131 @@
   },
   {
     "step": "list-by-tag",
-    "status": 500,
+    "status": 200,
     "body": {
-      "status": "Internal Server Error!",
-      "code": 500,
-      "reason": "The LINQ expression 'DbSet<ToeicPart4Tag>()\n    .Where(t0 => EF.Property<ToeicTalkPart4Id?>(StructuralTypeShaperExpression(\n        StructuralType: EnglishService.Core.ToeicAggregate.ToeicTalkPart4\n        ValueBufferExpression: ProjectionBindingExpression: EmptyProjectionMember\n        IsNullable: False), \"Id\") != null && object.Equals(\n        objA: (object)EF.Property<ToeicTalkPart4Id?>(StructuralTypeShaperExpression(\n            StructuralType: EnglishService.Core.ToeicAggregate.ToeicTalkPart4\n            ValueBufferExpression: ProjectionBindingExpression: EmptyProjectionMember\n            IsNullable: False), \"Id\"), \n        objB: (object)EF.Property<ToeicTalkPart4Id?>(t0, \"ToeicTalkPart4Id\")))\n    .Any(t0 => t0.TagId == TagId.From((int)ProjectionBindingExpression: EmptyProjectionMember))' could not be translated. Additional information: Translation of method 'EnglishService.Core.EnglishAggregate.TagId.From' failed. If this method can be mapped to your custom function, see https://go.microsoft.com/fwlink/?linkid=2132413 for more information. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.",
-      "note": "See application log for stack trace."
+      "items": [
+        {
+          "id": "#1",
+          "audioUrl": "https://aud/4.mp3",
+          "talkTextPreview": "Welcome",
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Office"
+            }
+          ],
+          "questionCount": 3
+        }
+      ],
+      "totalCount": 1
     }
   },
   {
     "step": "get",
-    "status": 500,
+    "status": 200,
     "body": {
-      "status": "Internal Server Error!",
-      "code": 500,
-      "reason": "Object reference not set to an instance of an object.",
-      "note": "See application log for stack trace."
+      "id": "#1",
+      "audioUrl": "https://aud/4.mp3",
+      "talkText": "Welcome",
+      "explanation": "e",
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Office"
+        }
+      ],
+      "questions": [
+        {
+          "id": "#1",
+          "orderIndex": 0,
+          "questionText": "q0",
+          "explanation": "qe0",
+          "answers": [
+            {
+              "id": "#1",
+              "text": "q0a0",
+              "isCorrect": true
+            },
+            {
+              "id": "#2",
+              "text": "q0a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#3",
+              "text": "q0a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#4",
+              "text": "q0a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#2",
+          "orderIndex": 1,
+          "questionText": "q1",
+          "explanation": "qe1",
+          "answers": [
+            {
+              "id": "#5",
+              "text": "q1a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#6",
+              "text": "q1a1",
+              "isCorrect": true
+            },
+            {
+              "id": "#7",
+              "text": "q1a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#8",
+              "text": "q1a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#3",
+          "orderIndex": 2,
+          "questionText": "q2",
+          "explanation": "qe2",
+          "answers": [
+            {
+              "id": "#9",
+              "text": "q2a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#10",
+              "text": "q2a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#11",
+              "text": "q2a2",
+              "isCorrect": true
+            },
+            {
+              "id": "#12",
+              "text": "q2a3",
+              "isCorrect": false
+            }
+          ]
+        }
+      ],
+      "knowledgeTopics": [
+        {
+          "id": "#1",
+          "title": "Grammar"
+        }
+      ]
     }
   },
   {
@@ -185,9 +294,15 @@
     "step": "import",
     "status": 200,
     "body": {
-      "imported": 2,
-      "skipped": 0,
-      "errors": [],
+      "imported": 1,
+      "skipped": 1,
+      "errors": [
+        {
+          "index": 1,
+          "text": "",
+          "reason": "Transcript text is required."
+        }
+      ],
       "importedTalks": [
         {
           "id": "#1",
@@ -287,100 +402,6 @@
             }
           ],
           "knowledgeTopics": []
-        },
-        {
-          "id": "#2",
-          "audioUrl": null,
-          "talkText": "",
-          "explanation": null,
-          "tags": [],
-          "questions": [
-            {
-              "id": "#4",
-              "orderIndex": 0,
-              "questionText": "q0",
-              "explanation": "qe0",
-              "answers": [
-                {
-                  "id": "#13",
-                  "text": "q0a0",
-                  "isCorrect": true
-                },
-                {
-                  "id": "#14",
-                  "text": "q0a1",
-                  "isCorrect": false
-                },
-                {
-                  "id": "#15",
-                  "text": "q0a2",
-                  "isCorrect": false
-                },
-                {
-                  "id": "#16",
-                  "text": "q0a3",
-                  "isCorrect": false
-                }
-              ]
-            },
-            {
-              "id": "#5",
-              "orderIndex": 1,
-              "questionText": "q1",
-              "explanation": "qe1",
-              "answers": [
-                {
-                  "id": "#17",
-                  "text": "q1a0",
-                  "isCorrect": false
-                },
-                {
-                  "id": "#18",
-                  "text": "q1a1",
-                  "isCorrect": true
-                },
-                {
-                  "id": "#19",
-                  "text": "q1a2",
-                  "isCorrect": false
-                },
-                {
-                  "id": "#20",
-                  "text": "q1a3",
-                  "isCorrect": false
-                }
-              ]
-            },
-            {
-              "id": "#6",
-              "orderIndex": 2,
-              "questionText": "q2",
-              "explanation": "qe2",
-              "answers": [
-                {
-                  "id": "#21",
-                  "text": "q2a0",
-                  "isCorrect": false
-                },
-                {
-                  "id": "#22",
-                  "text": "q2a1",
-                  "isCorrect": false
-                },
-                {
-                  "id": "#23",
-                  "text": "q2a2",
-                  "isCorrect": true
-                },
-                {
-                  "id": "#24",
-                  "text": "q2a3",
-                  "isCorrect": false
-                }
-              ]
-            }
-          ],
-          "knowledgeTopics": []
         }
       ]
     }
@@ -408,16 +429,9 @@
             }
           ],
           "questionCount": 3
-        },
-        {
-          "id": "#3",
-          "audioUrl": null,
-          "talkTextPreview": "",
-          "tags": [],
-          "questionCount": 3
         }
       ],
-      "totalCount": 3
+      "totalCount": 2
     }
   },
   {
@@ -441,13 +455,13 @@
       "skipped": 2,
       "errors": [
         {
-          "index": 0,
-          "text": "imported",
-          "reason": "Talk already exists in database"
-        },
-        {
           "index": 1,
           "text": "",
+          "reason": "Transcript text is required."
+        },
+        {
+          "index": 0,
+          "text": "imported",
           "reason": "Talk already exists in database"
         }
       ],
@@ -485,16 +499,9 @@
           "talkTextPreview": "imported",
           "tags": [],
           "questionCount": 3
-        },
-        {
-          "id": "#3",
-          "audioUrl": null,
-          "talkTextPreview": "",
-          "tags": [],
-          "questionCount": 3
         }
       ],
-      "totalCount": 2
+      "totalCount": 1
     }
   }
 ]
