@@ -1,0 +1,186 @@
+[
+  {
+    "step": "create-root",
+    "status": 201,
+    "body": {
+      "id": "#1"
+    }
+  },
+  {
+    "step": "create-derived",
+    "status": 201,
+    "body": {
+      "id": "#2"
+    }
+  },
+  {
+    "step": "create-duplicate",
+    "status": 409,
+    "body": null
+  },
+  {
+    "step": "list",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#1",
+          "word": "eat",
+          "wordType": "Verb",
+          "pronunciation": null,
+          "vietnameseMeaning": "ăn",
+          "rootWordId": null,
+          "rootWord": null,
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Food"
+            }
+          ]
+        },
+        {
+          "id": "#2",
+          "word": "eater",
+          "wordType": "Noun",
+          "pronunciation": "/ˈiːtər/",
+          "vietnameseMeaning": "người ăn",
+          "rootWordId": "#1",
+          "rootWord": "eat",
+          "tags": []
+        }
+      ],
+      "totalCount": 2
+    }
+  },
+  {
+    "step": "list-filter",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#1",
+          "word": "eat",
+          "wordType": "Verb",
+          "pronunciation": null,
+          "vietnameseMeaning": "ăn",
+          "rootWordId": null,
+          "rootWord": null,
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Food"
+            }
+          ]
+        }
+      ],
+      "totalCount": 1
+    }
+  },
+  {
+    "step": "get-root",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "word": "eat",
+      "wordType": "Verb",
+      "pronunciation": null,
+      "vietnameseMeaning": "ăn",
+      "rootWordId": null,
+      "rootWord": null,
+      "derivedWords": [
+        {
+          "id": "#1",
+          "word": "eater",
+          "wordType": "Noun"
+        }
+      ],
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Food"
+        }
+      ]
+    }
+  },
+  {
+    "step": "update",
+    "status": 200,
+    "body": null
+  },
+  {
+    "step": "get-derived",
+    "status": 200,
+    "body": {
+      "id": "#2",
+      "word": "eaters",
+      "wordType": "Noun",
+      "pronunciation": null,
+      "vietnameseMeaning": "những người ăn",
+      "rootWordId": "#1",
+      "rootWord": {
+        "id": "#1",
+        "word": "eat",
+        "wordType": "Verb"
+      },
+      "derivedWords": [],
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Food"
+        }
+      ]
+    }
+  },
+  {
+    "step": "import",
+    "status": 500,
+    "body": {
+      "status": "Internal Server Error!",
+      "code": 500,
+      "reason": "Object reference not set to an instance of an object.",
+      "note": "See application log for stack trace."
+    }
+  },
+  {
+    "step": "tags",
+    "status": 200,
+    "body": {
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Food",
+          "questionCount": 0
+        }
+      ]
+    }
+  },
+  {
+    "step": "delete",
+    "status": 204,
+    "body": null
+  },
+  {
+    "step": "list-after-delete",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#1",
+          "word": "eat",
+          "wordType": "Verb",
+          "pronunciation": null,
+          "vietnameseMeaning": "ăn",
+          "rootWordId": null,
+          "rootWord": null,
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Food"
+            }
+          ]
+        }
+      ],
+      "totalCount": 1
+    }
+  }
+]

@@ -1,0 +1,183 @@
+[
+  {
+    "step": "create",
+    "status": 201,
+    "body": {
+      "id": "#1"
+    }
+  },
+  {
+    "step": "list",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#1",
+          "audioUrl": "https://aud/2.mp3",
+          "questionText": "Where?",
+          "explanation": "e",
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Office"
+            }
+          ]
+        }
+      ],
+      "totalCount": 1
+    }
+  },
+  {
+    "step": "list-search-miss",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    }
+  },
+  {
+    "step": "list-by-tag",
+    "status": 500,
+    "body": {
+      "status": "Internal Server Error!",
+      "code": 500,
+      "reason": "The LINQ expression '@tagList\n    .Contains(StructuralTypeShaperExpression(\n        StructuralType: EnglishService.Core.ToeicAggregate.ToeicQuestionPart2Tag\n        ValueBufferExpression: ProjectionBindingExpression: EmptyProjectionMember\n        IsNullable: False).TagId.Value)' could not be translated. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.",
+      "note": "See application log for stack trace."
+    }
+  },
+  {
+    "step": "get",
+    "status": 500,
+    "body": {
+      "status": "Internal Server Error!",
+      "code": 500,
+      "reason": "Object reference not set to an instance of an object.",
+      "note": "See application log for stack trace."
+    }
+  },
+  {
+    "step": "tags-after-create",
+    "status": 200,
+    "body": {
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Office",
+          "questionCount": 1
+        }
+      ]
+    }
+  },
+  {
+    "step": "update",
+    "status": 500,
+    "body": {
+      "status": "Internal Server Error!",
+      "code": 500,
+      "reason": "An error occurred while saving the entity changes. See the inner exception for details.",
+      "note": "See application log for stack trace."
+    }
+  },
+  {
+    "step": "get-after-update",
+    "status": 500,
+    "body": {
+      "status": "Internal Server Error!",
+      "code": 500,
+      "reason": "Object reference not set to an instance of an object.",
+      "note": "See application log for stack trace."
+    }
+  },
+  {
+    "step": "update-invalid",
+    "status": 400,
+    "body": null
+  },
+  {
+    "step": "update-missing",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "import",
+    "status": 500,
+    "body": {
+      "status": "Internal Server Error!",
+      "code": 500,
+      "reason": "An error occurred while saving the entity changes. See the inner exception for details.",
+      "note": "See application log for stack trace."
+    }
+  },
+  {
+    "step": "list-after-import",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#1",
+          "audioUrl": "https://aud/2.mp3",
+          "questionText": "Where?",
+          "explanation": "e",
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Office"
+            }
+          ]
+        }
+      ],
+      "totalCount": 1
+    }
+  },
+  {
+    "step": "tags-after-import",
+    "status": 200,
+    "body": {
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Office",
+          "questionCount": 1
+        }
+      ]
+    }
+  },
+  {
+    "step": "import-again-dedupe",
+    "status": 500,
+    "body": {
+      "status": "Internal Server Error!",
+      "code": 500,
+      "reason": "An error occurred while saving the entity changes. See the inner exception for details.",
+      "note": "See application log for stack trace."
+    }
+  },
+  {
+    "step": "delete",
+    "status": 204,
+    "body": null
+  },
+  {
+    "step": "get-after-delete",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "delete-tag-in-use",
+    "status": 204,
+    "body": null
+  },
+  {
+    "step": "delete-tag-force",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "list-after-tag-delete",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    }
+  }
+]

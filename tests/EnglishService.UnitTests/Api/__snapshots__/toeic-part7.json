@@ -1,0 +1,555 @@
+[
+  {
+    "step": "create",
+    "status": 201,
+    "body": {
+      "id": "#1"
+    }
+  },
+  {
+    "step": "list",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#1",
+          "passageCount": 2,
+          "firstPassageTitle": "Mail",
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Office"
+            }
+          ],
+          "questionCount": 5
+        }
+      ],
+      "totalCount": 1
+    }
+  },
+  {
+    "step": "list-search-miss",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    }
+  },
+  {
+    "step": "list-by-tag",
+    "status": 500,
+    "body": {
+      "status": "Internal Server Error!",
+      "code": 500,
+      "reason": "The LINQ expression 'DbSet<ToeicPart7Tag>()\n    .Where(t0 => EF.Property<ToeicPassageSetPart7Id?>(StructuralTypeShaperExpression(\n        StructuralType: EnglishService.Core.ToeicAggregate.ToeicPassageSetPart7\n        ValueBufferExpression: ProjectionBindingExpression: EmptyProjectionMember\n        IsNullable: False), \"Id\") != null && object.Equals(\n        objA: (object)EF.Property<ToeicPassageSetPart7Id?>(StructuralTypeShaperExpression(\n            StructuralType: EnglishService.Core.ToeicAggregate.ToeicPassageSetPart7\n            ValueBufferExpression: ProjectionBindingExpression: EmptyProjectionMember\n            IsNullable: False), \"Id\"), \n        objB: (object)EF.Property<ToeicPassageSetPart7Id?>(t0, \"ToeicPassageSetPart7Id\")))\n    .Any(t0 => t0.TagId == TagId.From((int)ProjectionBindingExpression: EmptyProjectionMember))' could not be translated. Additional information: Translation of method 'EnglishService.Core.EnglishAggregate.TagId.From' failed. If this method can be mapped to your custom function, see https://go.microsoft.com/fwlink/?linkid=2132413 for more information. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.",
+      "note": "See application log for stack trace."
+    }
+  },
+  {
+    "step": "get",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "passageCount": 2,
+      "explanation": "e",
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Office"
+        }
+      ],
+      "passages": [
+        {
+          "id": "#1",
+          "orderIndex": 0,
+          "passageType": "Email",
+          "passageTitle": "Mail",
+          "passageText": "Dear"
+        },
+        {
+          "id": "#2",
+          "orderIndex": 1,
+          "passageType": "Notice",
+          "passageTitle": null,
+          "passageText": "Notice"
+        }
+      ],
+      "questions": [
+        {
+          "id": "#1",
+          "orderIndex": 0,
+          "questionText": "q0",
+          "explanation": "qe0",
+          "answers": [
+            {
+              "id": "#1",
+              "text": "q0a0",
+              "isCorrect": true
+            },
+            {
+              "id": "#2",
+              "text": "q0a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#3",
+              "text": "q0a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#4",
+              "text": "q0a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#2",
+          "orderIndex": 1,
+          "questionText": "q1",
+          "explanation": "qe1",
+          "answers": [
+            {
+              "id": "#5",
+              "text": "q1a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#6",
+              "text": "q1a1",
+              "isCorrect": true
+            },
+            {
+              "id": "#7",
+              "text": "q1a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#8",
+              "text": "q1a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#3",
+          "orderIndex": 2,
+          "questionText": "q2",
+          "explanation": "qe2",
+          "answers": [
+            {
+              "id": "#9",
+              "text": "q2a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#10",
+              "text": "q2a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#11",
+              "text": "q2a2",
+              "isCorrect": true
+            },
+            {
+              "id": "#12",
+              "text": "q2a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#4",
+          "orderIndex": 3,
+          "questionText": "q3",
+          "explanation": "qe3",
+          "answers": [
+            {
+              "id": "#13",
+              "text": "q3a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#14",
+              "text": "q3a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#15",
+              "text": "q3a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#16",
+              "text": "q3a3",
+              "isCorrect": true
+            }
+          ]
+        },
+        {
+          "id": "#5",
+          "orderIndex": 4,
+          "questionText": "q4",
+          "explanation": "qe4",
+          "answers": [
+            {
+              "id": "#17",
+              "text": "q4a0",
+              "isCorrect": true
+            },
+            {
+              "id": "#18",
+              "text": "q4a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#19",
+              "text": "q4a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#20",
+              "text": "q4a3",
+              "isCorrect": false
+            }
+          ]
+        }
+      ],
+      "knowledgeTopics": [
+        {
+          "id": "#1",
+          "title": "Grammar"
+        }
+      ]
+    }
+  },
+  {
+    "step": "tags-after-create",
+    "status": 200,
+    "body": {
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Office",
+          "questionCount": 5
+        }
+      ]
+    }
+  },
+  {
+    "step": "update",
+    "status": 200,
+    "body": {}
+  },
+  {
+    "step": "get-after-update",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "passageCount": 1,
+      "explanation": null,
+      "tags": [],
+      "passages": [
+        {
+          "id": "#1",
+          "orderIndex": 0,
+          "passageType": "Article",
+          "passageTitle": "News",
+          "passageText": "edited"
+        }
+      ],
+      "questions": [
+        {
+          "id": "#1",
+          "orderIndex": 0,
+          "questionText": "u0",
+          "explanation": "ue0",
+          "answers": [
+            {
+              "id": "#1",
+              "text": "u0a0",
+              "isCorrect": true
+            },
+            {
+              "id": "#2",
+              "text": "u0a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#3",
+              "text": "u0a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#4",
+              "text": "u0a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#2",
+          "orderIndex": 1,
+          "questionText": "u1",
+          "explanation": "ue1",
+          "answers": [
+            {
+              "id": "#5",
+              "text": "u1a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#6",
+              "text": "u1a1",
+              "isCorrect": true
+            },
+            {
+              "id": "#7",
+              "text": "u1a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#8",
+              "text": "u1a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#3",
+          "orderIndex": 2,
+          "questionText": "u2",
+          "explanation": "ue2",
+          "answers": [
+            {
+              "id": "#9",
+              "text": "u2a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#10",
+              "text": "u2a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#11",
+              "text": "u2a2",
+              "isCorrect": true
+            },
+            {
+              "id": "#12",
+              "text": "u2a3",
+              "isCorrect": false
+            }
+          ]
+        }
+      ],
+      "knowledgeTopics": []
+    }
+  },
+  {
+    "step": "update-invalid",
+    "status": 400,
+    "body": null
+  },
+  {
+    "step": "update-missing",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "import",
+    "status": 200,
+    "body": {
+      "imported": 1,
+      "skipped": 1,
+      "errors": [
+        {
+          "index": 1,
+          "text": "",
+          "reason": "PassageCount must be 1, 2, or 3."
+        }
+      ],
+      "importedSets": [
+        {
+          "id": "#1",
+          "passageCount": 1,
+          "explanation": "ie",
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Office"
+            }
+          ],
+          "passages": [
+            {
+              "id": "#1",
+              "orderIndex": 0,
+              "passageType": "Chat",
+              "passageTitle": "Chat",
+              "passageText": "imported"
+            }
+          ],
+          "questions": [
+            {
+              "id": "#1",
+              "orderIndex": 0,
+              "questionText": "i0",
+              "explanation": "ie0",
+              "answers": [
+                {
+                  "id": "#1",
+                  "text": "i0a0",
+                  "isCorrect": true
+                },
+                {
+                  "id": "#2",
+                  "text": "i0a1",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#3",
+                  "text": "i0a2",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#4",
+                  "text": "i0a3",
+                  "isCorrect": false
+                }
+              ]
+            },
+            {
+              "id": "#2",
+              "orderIndex": 1,
+              "questionText": "i1",
+              "explanation": "ie1",
+              "answers": [
+                {
+                  "id": "#5",
+                  "text": "i1a0",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#6",
+                  "text": "i1a1",
+                  "isCorrect": true
+                },
+                {
+                  "id": "#7",
+                  "text": "i1a2",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#8",
+                  "text": "i1a3",
+                  "isCorrect": false
+                }
+              ]
+            }
+          ],
+          "knowledgeTopics": []
+        }
+      ]
+    }
+  },
+  {
+    "step": "list-after-import",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#1",
+          "passageCount": 1,
+          "firstPassageTitle": "News",
+          "tags": [],
+          "questionCount": 3
+        },
+        {
+          "id": "#2",
+          "passageCount": 1,
+          "firstPassageTitle": "Chat",
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Office"
+            }
+          ],
+          "questionCount": 2
+        }
+      ],
+      "totalCount": 2
+    }
+  },
+  {
+    "step": "tags-after-import",
+    "status": 200,
+    "body": {
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Office",
+          "questionCount": 2
+        }
+      ]
+    }
+  },
+  {
+    "step": "import-again-dedupe",
+    "status": 200,
+    "body": {
+      "imported": 0,
+      "skipped": 2,
+      "errors": [
+        {
+          "index": 1,
+          "text": "",
+          "reason": "PassageCount must be 1, 2, or 3."
+        },
+        {
+          "index": 0,
+          "text": "Chat",
+          "reason": "Passage set already exists in database"
+        }
+      ],
+      "importedSets": []
+    }
+  },
+  {
+    "step": "delete",
+    "status": 204,
+    "body": null
+  },
+  {
+    "step": "get-after-delete",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "delete-tag-in-use",
+    "status": 409,
+    "body": null
+  },
+  {
+    "step": "delete-tag-force",
+    "status": 204,
+    "body": null
+  },
+  {
+    "step": "list-after-tag-delete",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#2",
+          "passageCount": 1,
+          "firstPassageTitle": "Chat",
+          "tags": [],
+          "questionCount": 2
+        }
+      ],
+      "totalCount": 1
+    }
+  }
+]

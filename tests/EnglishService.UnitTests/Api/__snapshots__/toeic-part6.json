@@ -1,0 +1,568 @@
+[
+  {
+    "step": "create",
+    "status": 201,
+    "body": {
+      "id": "#1"
+    }
+  },
+  {
+    "step": "list",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#1",
+          "passageTitle": "Memo",
+          "passageTextPreview": "One _____ two _____ three _____ four _____ end.",
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Office"
+            }
+          ],
+          "questionCount": 4
+        }
+      ],
+      "totalCount": 1
+    }
+  },
+  {
+    "step": "list-search-miss",
+    "status": 200,
+    "body": {
+      "items": [],
+      "totalCount": 0
+    }
+  },
+  {
+    "step": "list-by-tag",
+    "status": 500,
+    "body": {
+      "status": "Internal Server Error!",
+      "code": 500,
+      "reason": "The LINQ expression 'DbSet<ToeicPart6Tag>()\n    .Where(t0 => EF.Property<ToeicPassagePart6Id?>(StructuralTypeShaperExpression(\n        StructuralType: EnglishService.Core.ToeicAggregate.ToeicPassagePart6\n        ValueBufferExpression: ProjectionBindingExpression: EmptyProjectionMember\n        IsNullable: False), \"Id\") != null && object.Equals(\n        objA: (object)EF.Property<ToeicPassagePart6Id?>(StructuralTypeShaperExpression(\n            StructuralType: EnglishService.Core.ToeicAggregate.ToeicPassagePart6\n            ValueBufferExpression: ProjectionBindingExpression: EmptyProjectionMember\n            IsNullable: False), \"Id\"), \n        objB: (object)EF.Property<ToeicPassagePart6Id?>(t0, \"ToeicPassagePart6Id\")))\n    .Any(t0 => t0.TagId == TagId.From((int)ProjectionBindingExpression: EmptyProjectionMember))' could not be translated. Additional information: Translation of method 'EnglishService.Core.EnglishAggregate.TagId.From' failed. If this method can be mapped to your custom function, see https://go.microsoft.com/fwlink/?linkid=2132413 for more information. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.",
+      "note": "See application log for stack trace."
+    }
+  },
+  {
+    "step": "get",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "passageTitle": "Memo",
+      "passageText": "One _____ two _____ three _____ four _____ end.",
+      "explanation": "e",
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Office"
+        }
+      ],
+      "questions": [
+        {
+          "id": "#1",
+          "orderIndex": 0,
+          "explanation": "qe0",
+          "answers": [
+            {
+              "id": "#1",
+              "text": "q0a0",
+              "isCorrect": true
+            },
+            {
+              "id": "#2",
+              "text": "q0a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#3",
+              "text": "q0a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#4",
+              "text": "q0a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#2",
+          "orderIndex": 1,
+          "explanation": "qe1",
+          "answers": [
+            {
+              "id": "#5",
+              "text": "q1a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#6",
+              "text": "q1a1",
+              "isCorrect": true
+            },
+            {
+              "id": "#7",
+              "text": "q1a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#8",
+              "text": "q1a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#3",
+          "orderIndex": 2,
+          "explanation": "qe2",
+          "answers": [
+            {
+              "id": "#9",
+              "text": "q2a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#10",
+              "text": "q2a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#11",
+              "text": "q2a2",
+              "isCorrect": true
+            },
+            {
+              "id": "#12",
+              "text": "q2a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#4",
+          "orderIndex": 3,
+          "explanation": "qe3",
+          "answers": [
+            {
+              "id": "#13",
+              "text": "q3a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#14",
+              "text": "q3a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#15",
+              "text": "q3a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#16",
+              "text": "q3a3",
+              "isCorrect": true
+            }
+          ]
+        }
+      ],
+      "knowledgeTopics": [
+        {
+          "id": "#1",
+          "title": "Grammar"
+        }
+      ]
+    }
+  },
+  {
+    "step": "tags-after-create",
+    "status": 200,
+    "body": {
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Office",
+          "questionCount": 4
+        }
+      ]
+    }
+  },
+  {
+    "step": "update",
+    "status": 200,
+    "body": {}
+  },
+  {
+    "step": "get-after-update",
+    "status": 200,
+    "body": {
+      "id": "#1",
+      "passageTitle": null,
+      "passageText": "One _____ two _____ three _____ four _____ end. edited",
+      "explanation": null,
+      "tags": [],
+      "questions": [
+        {
+          "id": "#1",
+          "orderIndex": 0,
+          "explanation": "ue0",
+          "answers": [
+            {
+              "id": "#1",
+              "text": "u0a0",
+              "isCorrect": true
+            },
+            {
+              "id": "#2",
+              "text": "u0a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#3",
+              "text": "u0a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#4",
+              "text": "u0a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#2",
+          "orderIndex": 1,
+          "explanation": "ue1",
+          "answers": [
+            {
+              "id": "#5",
+              "text": "u1a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#6",
+              "text": "u1a1",
+              "isCorrect": true
+            },
+            {
+              "id": "#7",
+              "text": "u1a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#8",
+              "text": "u1a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#3",
+          "orderIndex": 2,
+          "explanation": "ue2",
+          "answers": [
+            {
+              "id": "#9",
+              "text": "u2a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#10",
+              "text": "u2a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#11",
+              "text": "u2a2",
+              "isCorrect": true
+            },
+            {
+              "id": "#12",
+              "text": "u2a3",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "#4",
+          "orderIndex": 3,
+          "explanation": "ue3",
+          "answers": [
+            {
+              "id": "#13",
+              "text": "u3a0",
+              "isCorrect": false
+            },
+            {
+              "id": "#14",
+              "text": "u3a1",
+              "isCorrect": false
+            },
+            {
+              "id": "#15",
+              "text": "u3a2",
+              "isCorrect": false
+            },
+            {
+              "id": "#16",
+              "text": "u3a3",
+              "isCorrect": true
+            }
+          ]
+        }
+      ],
+      "knowledgeTopics": []
+    }
+  },
+  {
+    "step": "update-invalid",
+    "status": 400,
+    "body": null
+  },
+  {
+    "step": "update-missing",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "import",
+    "status": 200,
+    "body": {
+      "imported": 1,
+      "skipped": 1,
+      "errors": [
+        {
+          "index": 1,
+          "text": "",
+          "reason": "Passage text must contain exactly 4 \"_____\" placeholders"
+        }
+      ],
+      "importedPassages": [
+        {
+          "id": "#1",
+          "passageTitle": "Imp",
+          "passageText": "One _____ two _____ three _____ four _____ end. imported",
+          "explanation": "ie",
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Office"
+            }
+          ],
+          "questions": [
+            {
+              "id": "#1",
+              "orderIndex": 0,
+              "explanation": "ie0",
+              "answers": [
+                {
+                  "id": "#1",
+                  "text": "i0a0",
+                  "isCorrect": true
+                },
+                {
+                  "id": "#2",
+                  "text": "i0a1",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#3",
+                  "text": "i0a2",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#4",
+                  "text": "i0a3",
+                  "isCorrect": false
+                }
+              ]
+            },
+            {
+              "id": "#2",
+              "orderIndex": 1,
+              "explanation": "ie1",
+              "answers": [
+                {
+                  "id": "#5",
+                  "text": "i1a0",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#6",
+                  "text": "i1a1",
+                  "isCorrect": true
+                },
+                {
+                  "id": "#7",
+                  "text": "i1a2",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#8",
+                  "text": "i1a3",
+                  "isCorrect": false
+                }
+              ]
+            },
+            {
+              "id": "#3",
+              "orderIndex": 2,
+              "explanation": "ie2",
+              "answers": [
+                {
+                  "id": "#9",
+                  "text": "i2a0",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#10",
+                  "text": "i2a1",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#11",
+                  "text": "i2a2",
+                  "isCorrect": true
+                },
+                {
+                  "id": "#12",
+                  "text": "i2a3",
+                  "isCorrect": false
+                }
+              ]
+            },
+            {
+              "id": "#4",
+              "orderIndex": 3,
+              "explanation": "ie3",
+              "answers": [
+                {
+                  "id": "#13",
+                  "text": "i3a0",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#14",
+                  "text": "i3a1",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#15",
+                  "text": "i3a2",
+                  "isCorrect": false
+                },
+                {
+                  "id": "#16",
+                  "text": "i3a3",
+                  "isCorrect": true
+                }
+              ]
+            }
+          ],
+          "knowledgeTopics": []
+        }
+      ]
+    }
+  },
+  {
+    "step": "list-after-import",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#1",
+          "passageTitle": null,
+          "passageTextPreview": "One _____ two _____ three _____ four _____ end. edited",
+          "tags": [],
+          "questionCount": 4
+        },
+        {
+          "id": "#2",
+          "passageTitle": "Imp",
+          "passageTextPreview": "One _____ two _____ three _____ four _____ end. imported",
+          "tags": [
+            {
+              "id": "#1",
+              "name": "Office"
+            }
+          ],
+          "questionCount": 4
+        }
+      ],
+      "totalCount": 2
+    }
+  },
+  {
+    "step": "tags-after-import",
+    "status": 200,
+    "body": {
+      "tags": [
+        {
+          "id": "#1",
+          "name": "Office",
+          "questionCount": 4
+        }
+      ]
+    }
+  },
+  {
+    "step": "import-again-dedupe",
+    "status": 200,
+    "body": {
+      "imported": 0,
+      "skipped": 2,
+      "errors": [
+        {
+          "index": 1,
+          "text": "",
+          "reason": "Passage text must contain exactly 4 \"_____\" placeholders"
+        },
+        {
+          "index": 0,
+          "text": "Imp",
+          "reason": "Passage already exists in database"
+        }
+      ],
+      "importedPassages": []
+    }
+  },
+  {
+    "step": "delete",
+    "status": 204,
+    "body": null
+  },
+  {
+    "step": "get-after-delete",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": "delete-tag-in-use",
+    "status": 409,
+    "body": null
+  },
+  {
+    "step": "delete-tag-force",
+    "status": 204,
+    "body": null
+  },
+  {
+    "step": "list-after-tag-delete",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "#2",
+          "passageTitle": "Imp",
+          "passageTextPreview": "One _____ two _____ three _____ four _____ end. imported",
+          "tags": [],
+          "questionCount": 4
+        }
+      ],
+      "totalCount": 1
+    }
+  }
+]
