@@ -19,7 +19,6 @@ public static class MiddlewareConfig
       app.UseHsts();
     }
 
-    app.UseCors();
     app.UseAuthentication();
     app.UseAuthorization();
 
@@ -27,7 +26,6 @@ public static class MiddlewareConfig
 
     app.UseAppFastEndpoints();
 
-    // MyAssistant's MCP reads /openapi/v1.json to expose these endpoints as tools.
     app.UseSwaggerGen(options => options.Path = "/openapi/{documentName}.json",
       settings =>
       {

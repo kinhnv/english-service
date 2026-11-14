@@ -11,48 +11,35 @@ public class CurrentUserServiceTests
     private static AppDbContext CreateDb() =>
         new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
-    private static IHttpContextAccessor Accessor(string uid, string? bearer = "tok")
-    {
-        var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("user_id", uid)], "test")) };
-        if (bearer is not null) http.Request.Headers["Authorization"] = $"Bearer {bearer}";
-        return new HttpContextAccessor { HttpContext = http };
-    }
+    private static IHttpContextAccessor Accessor(params Claim[] claims) =>
+        new HttpContextAccessor { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "test")) } };
+
+    private static IHttpContextAccessor User(int id, string uid, string email) => Accessor(
+        new Claim(InternalUser.IdClaim, id.ToString()), new Claim(InternalUser.FirebaseUidClaim, uid), new Claim(InternalUser.EmailClaim, email));
 
     [Fact]
-    public async Task ReplicatedUser_ResolvedLocally_WithoutCallingUserService()
+    public async Task ReplicatedUser_ResolvedFromBffClaims()
     {
         var db = CreateDb();
         await UserReplica.UpsertAsync(db, 4, "uid-1", "a@x", default);
-        var client = Substitute.For<IUserServiceClient>();
 
-        var id = await new CurrentUserService(Accessor("uid-1"), db, client).GetCurrentUserIdAsync();
-
-        id.ShouldBe(UserId.From(4));
-        await client.DidNotReceiveWithAnyArgs().GetMeAsync(default!, default);
+        (await new CurrentUserService(User(4, "uid-1", "a@x"), db).GetCurrentUserIdAsync()).ShouldBe(UserId.From(4));
+        (await db.Users.CountAsync()).ShouldBe(1);
     }
 
     [Fact]
-    public async Task UnknownUser_FetchedFromUserService_ForwardingToken_AndReplicated()
+    public async Task UnknownUser_ReplicatedFromBffClaims()
     {
         var db = CreateDb();
-        var client = Substitute.For<IUserServiceClient>();
-        client.GetMeAsync("tok", Arg.Any<CancellationToken>()).Returns(new UserServiceUser(9, "uid-2", "b@x"));
 
-        var id = await new CurrentUserService(Accessor("uid-2"), db, client).GetCurrentUserIdAsync();
-
-        id.ShouldBe(UserId.From(9));
+        (await new CurrentUserService(User(9, "uid-2", "b@x"), db).GetCurrentUserIdAsync()).ShouldBe(UserId.From(9));
         (await db.Users.SingleAsync()).Email.ShouldBe("b@x");
     }
 
     [Fact]
-    public async Task UnknownUser_UserServiceRefuses_Throws()
-    {
-        var client = Substitute.For<IUserServiceClient>();
-        client.GetMeAsync(default!, default).ReturnsForAnyArgs((UserServiceUser?)null);
-
+    public async Task NoBffClaims_Throws() =>
         await Should.ThrowAsync<UnauthorizedAccessException>(
-            new CurrentUserService(Accessor("uid-3"), CreateDb(), client).GetCurrentUserIdAsync());
-    }
+            new CurrentUserService(Accessor(new Claim(InternalUser.FirebaseUidClaim, "uid-3")), CreateDb()).GetCurrentUserIdAsync());
 
     [Fact]
     public async Task UserReplica_Upsert_UpdatesExistingRowById()

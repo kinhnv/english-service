@@ -3,6 +3,7 @@ using EnglishService.Core.DictionaryQuizSessionAggregate;
 using EnglishService.Core.DictionaryWordAggregate;
 using EnglishService.Core.EnglishAggregate;
 using EnglishService.Core.KnowledgeAggregate;
+using EnglishService.Core.MediaAggregate;
 using EnglishService.Core.ToeicAggregate;
 using EnglishService.Core.UserAggregate;
 
@@ -13,6 +14,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
   // Replicas of MyAssistant tables (Kafka), id + needed columns only
   public DbSet<User> Users => Set<User>();
   public DbSet<KnowledgeTopic> KnowledgeTopics => Set<KnowledgeTopic>();
+
+  /// <summary>TOEIC images (part 1) and audio (parts 1–4), served at /api/media/{id}.</summary>
+  public DbSet<MediaFile> MediaFiles => Set<MediaFile>();
 
   public DbSet<DictionaryWord> DictionaryWords => Set<DictionaryWord>();
   public DbSet<UserDictionaryWordScore> UserDictionaryWordScores => Set<UserDictionaryWordScore>();

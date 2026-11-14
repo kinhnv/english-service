@@ -1,3 +1,4 @@
+using EnglishService.Core.MediaAggregate;
 using EnglishService.Core.DictionaryQuizSessionAggregate;
 using EnglishService.Core.DictionaryWordAggregate;
 using EnglishService.Core.EnglishAggregate;
@@ -9,6 +10,7 @@ using Vogen;
 namespace EnglishService.Infrastructure.Data.Config;
 
 [EfCoreConverter<UserId>]
+[EfCoreConverter<MediaFileId>]
 [EfCoreConverter<KnowledgeTopicId>]
 [EfCoreConverter<DictionaryWordId>]
 [EfCoreConverter<DictionaryQuizSessionId>]

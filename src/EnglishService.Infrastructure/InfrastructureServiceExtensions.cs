@@ -35,6 +35,7 @@ public static class InfrastructureServiceExtensions
            .AddScoped<IListDictionaryWordsQueryService, ListDictionaryWordsQueryService>()
            .AddScoped<IGetDictionaryWordByIdQueryService, GetDictionaryWordByIdQueryService>()
            .AddScoped<IListTagsQueryService, ListTagsQueryService>()
+           .AddScoped<EnglishService.UseCases.Knowledge.IListKnowledgeTopicsQueryService, ListKnowledgeTopicsQueryService>()
            .AddScoped<IListToeicQuestionPart5sQueryService, ListToeicQuestionPart5sQueryService>()
            .AddScoped<IListToeicQuestionPart1QueryService, ListToeicQuestionPart1QueryService>()
            .AddScoped<IListToeicQuestionPart2QueryService, ListToeicQuestionPart2QueryService>()
@@ -57,8 +58,6 @@ public static class InfrastructureServiceExtensions
 
     services.AddHttpContextAccessor();
     services.AddScoped<ICurrentUserService, CurrentUserService>();
-    services.Configure<UserServiceOptions>(config.GetSection(UserServiceOptions.SectionName));
-    services.AddHttpClient<IUserServiceClient, UserServiceClient>(c => c.Timeout = TimeSpan.FromSeconds(10));
 
     services.Configure<KafkaOptions>(config.GetSection(KafkaOptions.SectionName));
     services.AddSingleton<IDictionaryQuizSessionPublisher, KafkaDictionaryQuizSessionPublisher>();

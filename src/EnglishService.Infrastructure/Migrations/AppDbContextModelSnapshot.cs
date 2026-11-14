@@ -170,6 +170,33 @@ namespace EnglishService.Infrastructure.Migrations
                     b.ToTable("KnowledgeTopics");
                 });
 
+            modelBuilder.Entity("EnglishService.Core.MediaAggregate.MediaFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MediaFiles");
+                });
+
             modelBuilder.Entity("EnglishService.Core.ToeicAggregate.Part1ToeicSessionAnswer", b =>
                 {
                     b.Property<int>("Id")
