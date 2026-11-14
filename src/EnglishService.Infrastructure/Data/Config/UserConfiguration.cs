@@ -6,7 +6,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
-        // Ids come from MyAssistant (replica), never generated here.
+        // Ids come from user-service (replica), never generated here.
         builder.Property(e => e.Id).HasVogenConversion().ValueGeneratedNever().IsRequired();
         builder.Property(e => e.FirebaseUid).HasMaxLength(128).IsRequired();
         builder.HasIndex(e => e.FirebaseUid).IsUnique();

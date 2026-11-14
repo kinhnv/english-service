@@ -1,8 +1,8 @@
 namespace EnglishService.Core.UserAggregate;
 
 /// <summary>
-/// Read-only replica of MyAssistant's Users (only the columns this service needs), kept in sync from
-/// Kafka topic <c>my-assistant.user</c>. Ids match MyAssistant's, so scores can be traced across services.
+/// Read-only replica of user-service's users (only the columns this service needs), kept in sync from
+/// Kafka topic <c>user-service.user</c>; ids are shared by every service.
 /// </summary>
 public class User : EntityBase<User, UserId>, IAggregateRoot
 {
