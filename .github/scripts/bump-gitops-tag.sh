@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Usage: bump-gitops-tag.sh <app-name> <version>
-# Sets applications[name=app].containers[name=app].tag in shared/servers-values.yaml of the gitops
+# Sets applications[name=app].containers[name=app].tag in shared/services-values.yaml of the gitops
 # repo and pushes. Runs on the org self-hosted runner: GITOPS_URL comes from the runner env
 # (Vault secret/system/github-runner) and git uses the node's read-only SSH key.
 set -euo pipefail
 export APP_NAME="$1" VERSION="$2"
-VALUES=shared/servers-values.yaml
+VALUES=shared/services-values.yaml
 export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null"
 
 if [ -z "${GITOPS_URL:-}" ]; then echo "::error::GITOPS_URL missing on runner — set it in Vault secret/system/github-runner"; exit 1; fi

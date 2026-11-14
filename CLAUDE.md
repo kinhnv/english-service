@@ -3,7 +3,7 @@
 English **content** API (admin only — learner features were removed 2026-11-14): **dictionary** words, **tags**, **TOEIC** items of parts 1–7, TOEIC media.
 Also owns **TOEIC media** (`MediaFiles`: part 1 images, part 1–4 audio; upload `POST /api/toeic/media/upload`, served anonymously at `/api/media/{id}`; URLs built from `MediaStorage:PublicBaseUrl` = the BFF). Kid English is in `kid-english-service`.
 
-**Internal service** (no ingress): `http://english-service.servers.svc.cluster.local/english-service` (path base `/english-service`).
+**Internal service** (no ingress): `http://english-service.services.svc.cluster.local/english-service` (path base `/english-service`).
 The only caller is the BFF `one-portal-english-be` (repo `i3rothers/one-portal-english`), which verifies the Firebase token, resolves the
 shared user id with user-service and sends `X-User-Id`, `X-User-Firebase-Uid`, `X-User-Email`. `InternalUserAuthHandler`
 trusts those headers — **never expose this service publicly** (no ingress, no CORS).
