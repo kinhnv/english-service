@@ -88,7 +88,9 @@ public class ListPart5(IMediator m) : Endpoint<ToeicListRequest, IResult>
 public class ImportPart5(IMediator m) : Endpoint<Part5ImportRequest, IResult>
 {
   public override void Configure() { Post(ToeicPart5.Path + "/import"); Tags("Toeic.Part5"); Summary(s => s.Summary = "Import Part 5 questions"); }
-  public override Task<IResult> ExecuteAsync(Part5ImportRequest r, CancellationToken ct) =>
+  public override Task<IResult> ExecuteAsync(Part5ImportRequest r, CancellationToken ct) => Run(m, r, ct);
+
+  public static Task<IResult> Run(IMediator m, Part5ImportRequest r, CancellationToken ct) =>
     ToeicHttp.Import(m, ToeicPart5.Part,
       r.Questions.Select(q => new ToeicImportItem(ToeicPart5.Content(q.Text, q.Explanation, q.Answers), q.Tags, q.Text)).ToList(),
       r.SkipErrors, "Question", x => new Part5ImportOut(x.Imported, x.Skipped, x.Errors, x.ImportedItems.Select(ToeicPart5.Imported)), ct);
@@ -176,7 +178,9 @@ public class ListPart6(IMediator m) : Endpoint<ToeicListRequest, IResult>
 public class ImportPart6(IMediator m) : Endpoint<Part6ImportRequest, IResult>
 {
   public override void Configure() { Post(ToeicPart6.Path + "/import"); Tags("Toeic.Part6"); Summary(s => s.Summary = "Import Part 6 passages"); }
-  public override Task<IResult> ExecuteAsync(Part6ImportRequest r, CancellationToken ct) =>
+  public override Task<IResult> ExecuteAsync(Part6ImportRequest r, CancellationToken ct) => Run(m, r, ct);
+
+  public static Task<IResult> Run(IMediator m, Part6ImportRequest r, CancellationToken ct) =>
     ToeicHttp.Import(m, ToeicPart6.Part,
       r.Passages.Select(p => new ToeicImportItem(ToeicPart6.Content(p.PassageTitle, p.PassageText, p.Explanation, p.Questions), p.Tags, p.PassageTitle ?? string.Empty)).ToList(),
       r.SkipErrors, "Passage", x => new Part6ImportOut(x.Imported, x.Skipped, x.Errors, x.ImportedItems.Select(ToeicPart6.Detail)), ct);
@@ -291,7 +295,9 @@ public class ListPart7(IMediator m) : Endpoint<ToeicListRequest, IResult>
 public class ImportPart7(IMediator m) : Endpoint<Part7ImportRequest, IResult>
 {
   public override void Configure() { Post(ToeicPart7.Path + "/import"); Tags("Toeic.Part7"); Summary(s => s.Summary = "Import Part 7 passage sets"); }
-  public override Task<IResult> ExecuteAsync(Part7ImportRequest r, CancellationToken ct) =>
+  public override Task<IResult> ExecuteAsync(Part7ImportRequest r, CancellationToken ct) => Run(m, r, ct);
+
+  public static Task<IResult> Run(IMediator m, Part7ImportRequest r, CancellationToken ct) =>
     ToeicHttp.Import(m, ToeicPart7.Part,
       r.Sets.Select(set =>
       {

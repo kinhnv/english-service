@@ -88,7 +88,9 @@ public class ListPart1(IMediator m) : Endpoint<ToeicListRequest, IResult>
 public class ImportPart1(IMediator m) : Endpoint<Part1ImportRequest, IResult>
 {
   public override void Configure() { Post(ToeicPart1.Path + "/import"); Tags("Toeic.Part1"); Summary(s => s.Summary = "Import Part 1 questions"); }
-  public override Task<IResult> ExecuteAsync(Part1ImportRequest r, CancellationToken ct) =>
+  public override Task<IResult> ExecuteAsync(Part1ImportRequest r, CancellationToken ct) => Run(m, r, ct);
+
+  public static Task<IResult> Run(IMediator m, Part1ImportRequest r, CancellationToken ct) =>
     ToeicHttp.Import(m, ToeicPart1.Part,
       r.Questions.Select(q => new ToeicImportItem(ToeicPart1.Content(q.Image, q.Audio, q.Explanation, q.Answers), q.Tags, q.Explanation ?? string.Empty)).ToList(),
       r.SkipErrors, "Question", x => new Part1ImportOut(x.Imported, x.Skipped, x.Errors), ct);

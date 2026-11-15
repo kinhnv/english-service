@@ -28,6 +28,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
   public DbSet<ToeicPassage> ToeicPassages => Set<ToeicPassage>();
   public DbSet<ToeicQuestion> ToeicQuestions => Set<ToeicQuestion>();
   public DbSet<ToeicAnswer> ToeicAnswers => Set<ToeicAnswer>();
+  /// <summary>One-time keys for script imports (hash only, deleted when used).</summary>
+  public DbSet<ToeicImportKey> ToeicImportKeys => Set<ToeicImportKey>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

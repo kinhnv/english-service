@@ -122,7 +122,9 @@ public class ListPart3(IMediator m) : Endpoint<ToeicListRequest, IResult>
 public class ImportPart3(IMediator m) : Endpoint<Part3ImportRequest, IResult>
 {
   public override void Configure() { Post(ToeicTranscript.Part3Path + "/import"); Tags("Toeic.Part3"); Summary(s => s.Summary = "Import Part 3 conversations"); }
-  public override Task<IResult> ExecuteAsync(Part3ImportRequest r, CancellationToken ct) =>
+  public override Task<IResult> ExecuteAsync(Part3ImportRequest r, CancellationToken ct) => Run(m, r, ct);
+
+  public static Task<IResult> Run(IMediator m, Part3ImportRequest r, CancellationToken ct) =>
     ToeicHttp.Import(m, ToeicPart.Part3,
       r.Conversations.Select(c => new ToeicImportItem(ToeicTranscript.Content(c.ConversationText, c.Audio, c.Explanation, c.Questions), c.Tags, c.ConversationText)).ToList(),
       r.SkipErrors, "Conversation", x => new Part3ImportOut(x.Imported, x.Skipped, x.Errors, x.ImportedItems.Select(ToeicTranscript.Part3)), ct);
@@ -162,7 +164,9 @@ public class ListPart4(IMediator m) : Endpoint<ToeicListRequest, IResult>
 public class ImportPart4(IMediator m) : Endpoint<Part4ImportRequest, IResult>
 {
   public override void Configure() { Post(ToeicTranscript.Part4Path + "/import"); Tags("Toeic.Part4"); Summary(s => s.Summary = "Import Part 4 talks"); }
-  public override Task<IResult> ExecuteAsync(Part4ImportRequest r, CancellationToken ct) =>
+  public override Task<IResult> ExecuteAsync(Part4ImportRequest r, CancellationToken ct) => Run(m, r, ct);
+
+  public static Task<IResult> Run(IMediator m, Part4ImportRequest r, CancellationToken ct) =>
     ToeicHttp.Import(m, ToeicPart.Part4,
       r.Talks.Select(t => new ToeicImportItem(ToeicTranscript.Content(t.TalkText, t.Audio, t.Explanation, t.Questions), t.Tags, t.TalkText)).ToList(),
       r.SkipErrors, "Talk", x => new Part4ImportOut(x.Imported, x.Skipped, x.Errors, x.ImportedItems.Select(ToeicTranscript.Part4)), ct);

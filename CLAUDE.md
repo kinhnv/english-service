@@ -32,6 +32,10 @@ AudioUrl, Explanation), Passages (part 7), Questions → Answers, tag and knowle
 `ToeicPartRules`** (fields used, question/answer counts, part 6 blanks, idempotency key); `ToeicItem.Create/Update` validate
 the whole item and edit children in place (ids stable). The seven REST resources (`Web/Toeic/Part*Endpoints.cs`) keep
 their routes and JSON and map to the same commands (`UseCases/Toeic/ToeicItems.cs`, `ImportToeicItems.cs`).
+**One-time import keys** (`ToeicImportKeys` table, `Web/Toeic/ImportKeyEndpoints.cs`): `POST /api/toeic/import-keys {part}`
+(user) → random key (only its SHA-256 stored, 30 min); `POST /api/toeic/import-keys/{key}/import` is **anonymous** (the key is
+the credential) and runs that part's normal import on the body. The key row is deleted in the same transaction as the
+import: 200 commits (key used up), 4xx rolls back (key kept). For scripts uploading items with image/audio.
 Root words must exist, not be the word itself and not form a cycle (`Dictionary/RootWordRules`).
 
 **Learning scores** (`Infrastructure/Services/LearningService`): the PWA sends score **deltas** in a batch with a

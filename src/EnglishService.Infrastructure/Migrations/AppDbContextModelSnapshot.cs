@@ -198,6 +198,36 @@ namespace EnglishService.Infrastructure.Migrations
                     b.ToTable("ToeicItemAnswers", (string)null);
                 });
 
+            modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicImportKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("KeyHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("Part")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KeyHash")
+                        .IsUnique();
+
+                    b.ToTable("ToeicImportKeys");
+                });
+
             modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicItem", b =>
                 {
                     b.Property<int>("Id")
