@@ -130,6 +130,27 @@ namespace EnglishService.Infrastructure.Migrations
                     b.ToTable("ScoreSyncBatches");
                 });
 
+            modelBuilder.Entity("EnglishService.Core.LearningAggregate.ToeicQuestionScore", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "QuestionId");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("ToeicQuestionScores");
+                });
+
             modelBuilder.Entity("EnglishService.Core.LearningAggregate.WordScore", b =>
                 {
                     b.Property<int>("UserId")
@@ -354,6 +375,15 @@ namespace EnglishService.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("EnglishService.Core.LearningAggregate.ToeicQuestionScore", b =>
+                {
+                    b.HasOne("EnglishService.Core.ToeicAggregate.ToeicQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EnglishService.Core.LearningAggregate.WordScore", b =>

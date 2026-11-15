@@ -1,5 +1,6 @@
 using EnglishService.Core.DictionaryWordAggregate;
 using EnglishService.Core.LearningAggregate;
+using EnglishService.Core.ToeicAggregate;
 
 namespace EnglishService.Infrastructure.Data.Config;
 
@@ -10,6 +11,16 @@ public class WordScoreConfiguration : IEntityTypeConfiguration<WordScore>
     builder.HasKey(e => new { e.UserId, e.WordId });
     builder.Property(e => e.WordId).HasVogenConversion().IsRequired();
     builder.HasOne<DictionaryWord>().WithMany().HasForeignKey(e => e.WordId).OnDelete(DeleteBehavior.Cascade);
+  }
+}
+
+public class ToeicQuestionScoreConfiguration : IEntityTypeConfiguration<ToeicQuestionScore>
+{
+  public void Configure(EntityTypeBuilder<ToeicQuestionScore> builder)
+  {
+    builder.HasKey(e => new { e.UserId, e.QuestionId });
+    builder.Property(e => e.QuestionId).HasVogenConversion().IsRequired();
+    builder.HasOne<ToeicQuestion>().WithMany().HasForeignKey(e => e.QuestionId).OnDelete(DeleteBehavior.Cascade);
   }
 }
 

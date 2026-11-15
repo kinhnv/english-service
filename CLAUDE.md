@@ -1,7 +1,8 @@
 # english-service — Claude Instructions
 
 English **content** API: **dictionary** words, **tags**, **TOEIC** items of parts 1–7 (admin, through One Portal English),
-plus per-user **word scores** for the English learning PWA (`WordScores`, `ScoreSyncBatches`; `Learning*` code).
+plus per-user **word and TOEIC question scores** for the English learning PWA (`WordScores`, `ToeicQuestionScores`,
+`ScoreSyncBatches`; `Learning*` code).
 Kid English is in `kid-english-service`.
 
 **Internal service** (no ingress): `http://english-service.services.svc.cluster.local/english-service` (path base `/english-service`).
@@ -34,8 +35,9 @@ their routes and JSON and map to the same commands (`UseCases/Toeic/ToeicItems.c
 Root words must exist, not be the word itself and not form a cycle (`Dictionary/RootWordRules`).
 
 **Learning scores** (`Infrastructure/Services/LearningService`): the PWA sends score **deltas** in a batch with a
-client-made `batchId`; the batch row and the score changes commit in one `SaveChanges`, so a retried batch is applied
-once. `UserId` is the `X-User-Id` value (no user replica). Deleting a word deletes its scores.
+client-made `batchId` (`entries` for words, `toeicEntries` for TOEIC questions); the batch row and the score changes
+commit in one `SaveChanges`, so a retried batch is applied once. `UserId` is the `X-User-Id` value (no user replica).
+Deleting a word/question deletes its scores. `GET /api/english/app/content` = all words + TOEIC parts 5–7 (text only).
 
 **API contract tests** (`tests/.../Api`, snapshots in `__snapshots__`) run the real app on SQL Server with the real
 migrations: `MSSQL_TEST_CONNECTION="Server=localhost,14333;User Id=sa;Password=…;TrustServerCertificate=true" dotnet test`

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using EnglishService.Core.DictionaryWordAggregate;
 using EnglishService.Core.EnglishAggregate;
+using EnglishService.Core.ToeicAggregate;
 using EnglishService.Infrastructure.Data;
 using EnglishService.Infrastructure.Services;
 using EnglishService.UseCases.Learning;
@@ -27,19 +28,46 @@ public class LearningServiceTests
         int a = agree.Id.Value, b = agreement.Id.Value;
 
         var batch = Guid.NewGuid();
-        var first = await service.SyncAsync(7, batch, [new(a, 1), new(a, 1), new(b, -1), new(999, 1)], default);
-        first.ShouldBe([new WordScoreDto(a, 2), new WordScoreDto(b, -1)]);
+        var first = await service.SyncAsync(7, batch, [new(a, 1), new(a, 1), new(b, -1), new(999, 1)], [], default);
+        first.Words.ShouldBe([new WordScoreDto(a, 2), new WordScoreDto(b, -1)]);
 
         // Retry of the same batch (client lost the answer): nothing added twice.
-        (await service.SyncAsync(7, batch, [new(a, 1), new(a, 1), new(b, -1)], default)).ShouldBe(first);
+        (await service.SyncAsync(7, batch, [new(a, 1), new(a, 1), new(b, -1)], [], default)).Words.ShouldBe(first.Words);
 
         // A second device's batch adds up; another user is separate.
-        (await service.SyncAsync(7, Guid.NewGuid(), [new(a, -1)], default)).ShouldBe([new WordScoreDto(a, 1), new WordScoreDto(b, -1)]);
-        (await service.SyncAsync(8, Guid.NewGuid(), [], default)).ShouldBeEmpty();
+        (await service.SyncAsync(7, Guid.NewGuid(), [new(a, -1)], [], default)).Words.ShouldBe([new WordScoreDto(a, 1), new WordScoreDto(b, -1)]);
+        (await service.SyncAsync(8, Guid.NewGuid(), [], [], default)).Words.ShouldBeEmpty();
 
         var content = await service.GetContentAsync(default);
         content.Words.Single(w => w.Word == "agreement").ShouldBe(new LearningWordDto(b, "agreement", "Noun", null, "hợp đồng", a, ["TOEIC 600"]), new LearningWordComparer());
         db.ScoreSyncBatches.Count().ShouldBe(2); // plain reads (no deltas) store no batch
+    }
+
+    [Fact]
+    public async Task Toeic_ReadingItemsInContent_AndQuestionScoresSyncOncePerBatch()
+    {
+        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        ToeicAnswerContent[] Answers(int correct) => [.. Enumerable.Range(0, 4).Select(i => new ToeicAnswerContent($"a{i}", i == correct))];
+        var part5 = ToeicItem.Create(ToeicPart.Part5, new ToeicContent(null, null, null, null, "e",
+            [], [new ToeicQuestionContent("He ___ there.", "qe", Answers(1), null)])).Value;
+        var part2 = ToeicItem.Create(ToeicPart.Part2, new ToeicContent(null, null, null, null, null,
+            [], [new ToeicQuestionContent("Where?", null, [.. Answers(0).Take(3)], null)])).Value;
+        db.ToeicItems.AddRange(part5, part2);
+        await db.SaveChangesAsync();
+        var service = new LearningService(db);
+
+        var content = await service.GetContentAsync(default);
+        var item = content.Toeic.ShouldHaveSingleItem(); // listening parts are left out
+        item.Part.ShouldBe(5);
+        var q = item.Questions.ShouldHaveSingleItem();
+        q.Text.ShouldBe("He ___ there.");
+        q.Answers.Select(x => x.IsCorrect).ShouldBe([false, true, false, false]);
+
+        var batch = Guid.NewGuid();
+        var scores = await service.SyncAsync(7, batch, [], [new(q.Id, -1), new(q.Id, -1), new(999, 1)], default);
+        scores.Toeic.ShouldBe([new ToeicScoreDto(q.Id, -2)]);
+        (await service.SyncAsync(7, batch, [], [new(q.Id, -1)], default)).Toeic.ShouldBe(scores.Toeic);
+        (await service.SyncAsync(7, Guid.NewGuid(), [], [new(q.Id, 1)], default)).Toeic.ShouldBe([new ToeicScoreDto(q.Id, -1)]);
     }
 
     private class LearningWordComparer : IEqualityComparer<LearningWordDto>

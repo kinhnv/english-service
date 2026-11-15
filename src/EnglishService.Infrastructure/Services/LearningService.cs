@@ -1,5 +1,6 @@
 using EnglishService.Core.DictionaryWordAggregate;
 using EnglishService.Core.LearningAggregate;
+using EnglishService.Core.ToeicAggregate;
 using EnglishService.UseCases.Learning;
 
 namespace EnglishService.Infrastructure.Services;
@@ -8,34 +9,58 @@ public class LearningService(AppDbContext _db) : ILearningService
 {
   public async Task<LearningContentDto> GetContentAsync(CancellationToken ct)
   {
-    // ponytail: the whole dictionary in one response (hundreds of words, ~100 KB); add `?since=` if it grows to thousands.
+    // ponytail: the whole dictionary and every reading item in one response (~100s of KB); add `?since=` if it grows.
     var words = await _db.DictionaryWords.AsNoTracking().Include(w => w.Tags).ThenInclude(t => t.Tag)
       .OrderBy(w => w.Word).ToListAsync(ct);
     var dtos = words.Select(w => new LearningWordDto(
       w.Id.Value, w.Word, w.WordType.Name, w.Pronunciation, w.VietnameseMeaning, w.RootWordId?.Value,
       w.Tags.Select(t => t.Tag.Name).Order().ToList())).ToList();
-    return new LearningContentDto(dtos);
+
+    // Reading parts only: they are text, so the PWA can keep them offline (parts 1–4 need image/audio files).
+    var items = await _db.ToeicItems.AsNoTracking().AsSplitQuery()
+      .Where(i => i.Part == ToeicPart.Part5 || i.Part == ToeicPart.Part6 || i.Part == ToeicPart.Part7)
+      .Include(i => i.Passages).Include(i => i.Questions).ThenInclude(q => q.Answers)
+      .ToListAsync(ct);
+    var toeic = items.OrderBy(i => i.Id.Value).Select(i => new LearningToeicItemDto(
+      i.Id.Value, i.Part.Value, i.Title, i.Text, i.Explanation,
+      i.Passages.OrderBy(p => p.OrderIndex).Select(p => new LearningToeicPassageDto(p.Type.Name, p.Title, p.Text)).ToList(),
+      i.Questions.OrderBy(q => q.OrderIndex).Select(q => new LearningToeicQuestionDto(q.Id.Value, q.Text, q.Explanation,
+        q.Answers.OrderBy(a => a.OrderIndex).Select(a => new LearningToeicAnswerDto(a.Text, a.IsCorrect)).ToList())).ToList()
+    )).ToList();
+    return new LearningContentDto(dtos, toeic);
   }
 
-  public async Task<IReadOnlyList<WordScoreDto>> SyncAsync(int userId, Guid batchId, IReadOnlyList<WordScoreDelta> deltas, CancellationToken ct)
+  public async Task<LearningScoresDto> SyncAsync(int userId, Guid batchId, IReadOnlyList<WordScoreDelta> words,
+    IReadOnlyList<ToeicScoreDelta> toeic, CancellationToken ct)
   {
-    var sums = deltas.Where(d => d.WordId > 0 && d.Delta != 0)
-      .GroupBy(d => d.WordId).ToDictionary(g => g.Key, g => g.Sum(d => d.Delta));
+    var wordSums = Sums(words.Select(d => (d.WordId, d.Delta)));
+    var toeicSums = Sums(toeic.Select(d => (d.QuestionId, d.Delta)));
     // Nothing to add (a plain read) or a retry of a batch already applied: just answer the scores.
-    if (sums.Count == 0 || await _db.ScoreSyncBatches.AnyAsync(b => b.Id == batchId, ct))
+    if ((wordSums.Count == 0 && toeicSums.Count == 0) || await _db.ScoreSyncBatches.AnyAsync(b => b.Id == batchId, ct))
       return await ScoresAsync(userId, ct);
 
     var now = DateTime.UtcNow.AddHours(7);
-    var ids = sums.Keys.Select(DictionaryWordId.From).ToList();
-    var existing = await _db.DictionaryWords.Where(w => ids.Contains(w.Id)).Select(w => w.Id).ToListAsync(ct);
-    var stored = await _db.WordScores.Where(s => s.UserId == userId && ids.Contains(s.WordId)).ToDictionaryAsync(s => s.WordId, ct);
 
-    foreach (var id in existing)
+    var wordIds = wordSums.Keys.Select(DictionaryWordId.From).ToList();
+    var existingWords = await _db.DictionaryWords.Where(w => wordIds.Contains(w.Id)).Select(w => w.Id).ToListAsync(ct);
+    var storedWords = await _db.WordScores.Where(s => s.UserId == userId && wordIds.Contains(s.WordId)).ToDictionaryAsync(s => s.WordId, ct);
+    foreach (var id in existingWords)
     {
-      if (!stored.TryGetValue(id, out var score))
+      if (!storedWords.TryGetValue(id, out var score))
         _db.WordScores.Add(score = new WordScore(userId, id));
-      score.Add(sums[id.Value], now);
+      score.Add(wordSums[id.Value], now);
     }
+
+    var questionIds = toeicSums.Keys.Select(ToeicQuestionId.From).ToList();
+    var existingQuestions = await _db.ToeicQuestions.Where(q => questionIds.Contains(q.Id)).Select(q => q.Id).ToListAsync(ct);
+    var storedQuestions = await _db.ToeicQuestionScores.Where(s => s.UserId == userId && questionIds.Contains(s.QuestionId)).ToDictionaryAsync(s => s.QuestionId, ct);
+    foreach (var id in existingQuestions)
+    {
+      if (!storedQuestions.TryGetValue(id, out var score))
+        _db.ToeicQuestionScores.Add(score = new ToeicQuestionScore(userId, id));
+      score.Add(toeicSums[id.Value], now);
+    }
+
     // One SaveChanges: the batch row and the scores commit together, so a retry can't double-count.
     _db.ScoreSyncBatches.Add(new ScoreSyncBatch(batchId, userId, now));
     try
@@ -51,7 +76,12 @@ public class LearningService(AppDbContext _db) : ILearningService
     return await ScoresAsync(userId, ct);
   }
 
-  private async Task<IReadOnlyList<WordScoreDto>> ScoresAsync(int userId, CancellationToken ct) =>
+  private static Dictionary<int, int> Sums(IEnumerable<(int Id, int Delta)> deltas) =>
+    deltas.Where(d => d.Id > 0 && d.Delta != 0).GroupBy(d => d.Id).ToDictionary(g => g.Key, g => g.Sum(d => d.Delta));
+
+  private async Task<LearningScoresDto> ScoresAsync(int userId, CancellationToken ct) => new(
     await _db.WordScores.AsNoTracking().Where(s => s.UserId == userId)
-      .OrderBy(s => s.WordId).Select(s => new WordScoreDto(s.WordId.Value, s.Score)).ToListAsync(ct);
+      .OrderBy(s => s.WordId).Select(s => new WordScoreDto(s.WordId.Value, s.Score)).ToListAsync(ct),
+    await _db.ToeicQuestionScores.AsNoTracking().Where(s => s.UserId == userId)
+      .OrderBy(s => s.QuestionId).Select(s => new ToeicScoreDto(s.QuestionId.Value, s.Score)).ToListAsync(ct));
 }

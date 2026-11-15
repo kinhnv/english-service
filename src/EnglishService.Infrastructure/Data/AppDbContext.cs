@@ -17,8 +17,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
   public DbSet<DictionaryWordTag> DictionaryWordTags => Set<DictionaryWordTag>();
   public DbSet<Tag> Tags => Set<Tag>();
 
-  /// <summary>Per-user word scores of the English learning PWA, and the sync batches already applied.</summary>
+  /// <summary>Per-user word and TOEIC question scores of the English learning PWA, and the sync batches already applied.</summary>
   public DbSet<WordScore> WordScores => Set<WordScore>();
+  public DbSet<ToeicQuestionScore> ToeicQuestionScores => Set<ToeicQuestionScore>();
   public DbSet<ScoreSyncBatch> ScoreSyncBatches => Set<ScoreSyncBatch>();
 
   /// <summary>TOEIC items of every part (questions, answers, passages, tag and knowledge links are owned by them).</summary>

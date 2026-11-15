@@ -1,4 +1,5 @@
 using EnglishService.Core.DictionaryWordAggregate;
+using EnglishService.Core.ToeicAggregate;
 
 namespace EnglishService.Core.LearningAggregate;
 
@@ -20,6 +21,30 @@ public class WordScore
   {
     UserId = userId;
     WordId = wordId;
+  }
+
+  public void Add(int delta, DateTime now)
+  {
+    Score += delta;
+    UpdatedAt = now;
+  }
+}
+
+/// <summary>Practice score of one user for one TOEIC question (parts 5–7 in the learning PWA), same rules as
+/// <see cref="WordScore"/>. Question ids are stable when an item is edited; a deleted question deletes its scores.</summary>
+public class ToeicQuestionScore
+{
+  public int UserId { get; private set; }
+  public ToeicQuestionId QuestionId { get; private set; }
+  public int Score { get; private set; }
+  public DateTime UpdatedAt { get; private set; }
+
+  private ToeicQuestionScore() { }
+
+  public ToeicQuestionScore(int userId, ToeicQuestionId questionId)
+  {
+    UserId = userId;
+    QuestionId = questionId;
   }
 
   public void Add(int delta, DateTime now)
