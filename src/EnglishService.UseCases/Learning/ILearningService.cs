@@ -14,7 +14,7 @@ public interface ILearningService
 
 public record LearningWordDto(int Id, string Word, string WordType, string? Pronunciation, string Meaning, int? RootWordId, IReadOnlyList<string> Tags);
 
-/// <summary>A TOEIC item of part 5, 6 or 7. Part 6: <see cref="Text"/> has 4 "_____" blanks, one per question (no question
+/// <summary>A TOEIC item of part 5, 6 or 7. Part 6: <see cref="Text"/> has 3 or 4 "_____" blanks, one per question (no question
 /// text). Part 7: <see cref="Passages"/>.</summary>
 public record LearningToeicItemDto(int Id, int Part, string? Title, string? Text, string? Explanation,
   IReadOnlyList<LearningToeicPassageDto> Passages, IReadOnlyList<LearningToeicQuestionDto> Questions);

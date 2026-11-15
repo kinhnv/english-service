@@ -96,7 +96,7 @@ public class ImportPart5(IMediator m) : Endpoint<Part5ImportRequest, IResult>
       r.SkipErrors, "Question", x => new Part5ImportOut(x.Imported, x.Skipped, x.Errors, x.ImportedItems.Select(ToeicPart5.Imported)), ct);
 }
 
-// ── Part 6 — Text completion: passage with 4 "_____" blanks, 4 questions (no question text) ──
+// ── Part 6 — Text completion: passage with 4 "_____" blanks (3 in pre-2016 books), one question per blank (no question text) ──
 
 public class Part6Request
 {
@@ -146,7 +146,7 @@ public static class ToeicPart6
 
 public class CreatePart6(IMediator m) : Endpoint<Part6Request, IResult>
 {
-  public override void Configure() { Post(ToeicPart6.Path); Tags("Toeic.Part6"); Summary(s => s.Summary = "Create a Part 6 passage (4 blanks) with its 4 questions"); }
+  public override void Configure() { Post(ToeicPart6.Path); Tags("Toeic.Part6"); Summary(s => s.Summary = "Create a Part 6 passage (3–4 blanks) with one question per blank"); }
   public override Task<IResult> ExecuteAsync(Part6Request r, CancellationToken ct) => ToeicHttp.Create(m, ToeicPart6.Part, ToeicPart6.Path, r.Input(), ct);
 }
 
@@ -186,7 +186,7 @@ public class ImportPart6(IMediator m) : Endpoint<Part6ImportRequest, IResult>
       r.SkipErrors, "Passage", x => new Part6ImportOut(x.Imported, x.Skipped, x.Errors, x.ImportedItems.Select(ToeicPart6.Detail)), ct);
 }
 
-// ── Part 7 — Reading: 1–3 passages, 2–4 questions (single) or 5 (double/triple) ──
+// ── Part 7 — Reading: 1–3 passages, 2–5 questions (single; 5 only in pre-2016 books) or 5 (double/triple) ──
 
 public class PassageIn
 {

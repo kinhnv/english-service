@@ -19,6 +19,9 @@ public class ToeicItemTests
         { 5, C(qs: [Q("He ___.")]) },
         { 6, C(Blanks, title: "Memo", qs: [Q(null), Q(null), Q(null), Q(null)]) },
         { 7, C(ps: [new(PassagePart7Type.Email, "Mail", "Dear")], qs: [Q("q1"), Q("q2")]) },
+        // pre-2016 format: part 6 with 3 blanks, part 7 single passage with 5 questions
+        { 6, C("a _____ b _____ c _____", qs: [Q(null), Q(null), Q(null)]) },
+        { 7, C(ps: [new(PassagePart7Type.Article, null, "x")], qs: [Q("1"), Q("2"), Q("3"), Q("4"), Q("5")]) },
     };
 
     [Theory, MemberData(nameof(Valid))]
@@ -31,8 +34,10 @@ public class ToeicItemTests
         { 2, C(qs: [Q("Where?", 4)]) },                                    // part 2 has 3 answers
         { 3, C("talk", qs: [Q("q1"), Q("q2")]) },                          // 3 questions
         { 5, C(qs: [Q("x", 4, correct: -1)]) },                            // no correct answer
-        { 6, C("no blanks", qs: [Q(null), Q(null), Q(null), Q(null)]) },  // 4 blanks
-        { 7, C(ps: [new(PassagePart7Type.Email, null, "x")], qs: [Q("1"), Q("2"), Q("3"), Q("4"), Q("5")]) }, // single → 2–4
+        { 6, C("no blanks", qs: [Q(null), Q(null), Q(null), Q(null)]) },  // 3 or 4 blanks
+        { 6, C("a _____ b _____ c _____", qs: [Q(null), Q(null), Q(null), Q(null)]) }, // one question per blank
+        { 6, C(Blanks, qs: [Q(null), Q(null), Q(null)]) },                // one question per blank
+        { 7, C(ps: [new(PassagePart7Type.Email, null, "x")], qs: [Q("1"), Q("2"), Q("3"), Q("4"), Q("5"), Q("6")]) }, // single → 2–5
         { 7, C(qs: [Q("1"), Q("2")]) },                                    // no passage
     };
 
