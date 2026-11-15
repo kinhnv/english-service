@@ -38,6 +38,7 @@ the credential) and runs that part's normal import on the body. The key row is d
 import: 200 commits (key used up), 4xx rolls back (key kept). For scripts uploading items with image/audio.
 `PUT /api/toeic/word-links {part, links:[{itemId, orderIndex, wordIds}]}` sets the words of existing questions in bulk
 (replaces per listed question, all or nothing; `UseCases/Toeic/LinkToeicWords.cs`).
+`PUT /api/toeic/item-tags {part, items:[{itemId, tagIds}]}` re-tags existing items in bulk (replaces, all or nothing).
 Root words must exist, not be the word itself and not form a cycle (`Dictionary/RootWordRules`).
 
 **Learning scores** (`Infrastructure/Services/LearningService`): the PWA sends score **deltas** in a batch with a

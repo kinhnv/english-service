@@ -34,3 +34,32 @@ public class LinkToeicWords(IMediator m) : Endpoint<LinkWordsRequest, IResult>
     return result.IsSuccess ? TypedResults.Ok(new LinkWordsOut(result.Value)) : ToeicHttp.Problem(result);
   }
 }
+
+public class ItemTagsIn
+{
+  public int ItemId { get; set; }
+  public int[] TagIds { get; set; } = [];
+}
+
+public class TagItemsRequest
+{
+  public int Part { get; set; }
+  public List<ItemTagsIn> Items { get; set; } = [];
+}
+
+public record TagItemsOut(int Updated);
+
+/// <summary>PUT /api/toeic/item-tags — set the tags of many existing items at once (replaces each listed item's tags;
+/// content, files and question words untouched). All or nothing.</summary>
+public class TagToeicItems(IMediator m) : Endpoint<TagItemsRequest, IResult>
+{
+  public override void Configure() { Put("/api/toeic/item-tags"); Tags("Toeic.Tags"); Summary(s => s.Summary = "Set the tags of existing TOEIC items (bulk)"); }
+
+  public override async Task<IResult> ExecuteAsync(TagItemsRequest r, CancellationToken ct)
+  {
+    if (!ToeicPart.TryFromValue(r.Part, out var part))
+      return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Part"] = ["Part must be 1–7."] });
+    var result = await m.Send(new TagToeicItemsCommand(part, r.Items.Select(i => new ToeicItemTags(i.ItemId, i.TagIds)).ToList()), ct);
+    return result.IsSuccess ? TypedResults.Ok(new TagItemsOut(result.Value)) : ToeicHttp.Problem(result);
+  }
+}
