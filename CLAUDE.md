@@ -36,6 +36,8 @@ their routes and JSON and map to the same commands (`UseCases/Toeic/ToeicItems.c
 (user) → random key (only its SHA-256 stored, 30 min); `POST /api/toeic/import-keys/{key}/import` is **anonymous** (the key is
 the credential) and runs that part's normal import on the body. The key row is deleted in the same transaction as the
 import: 200 commits (key used up), 4xx rolls back (key kept). For scripts uploading items with image/audio.
+`PUT /api/toeic/word-links {part, links:[{itemId, orderIndex, wordIds}]}` sets the words of existing questions in bulk
+(replaces per listed question, all or nothing; `UseCases/Toeic/LinkToeicWords.cs`).
 Root words must exist, not be the word itself and not form a cycle (`Dictionary/RootWordRules`).
 
 **Learning scores** (`Infrastructure/Services/LearningService`): the PWA sends score **deltas** in a batch with a
