@@ -365,6 +365,19 @@ namespace EnglishService.Infrastructure.Migrations
                     b.ToTable("ToeicItemQuestions", (string)null);
                 });
 
+            modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicQuestionKnowledge", b =>
+                {
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("KnowledgeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("QuestionId", "KnowledgeId");
+
+                    b.ToTable("ToeicQuestionKnowledges");
+                });
+
             modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicQuestionWord", b =>
                 {
                     b.Property<int>("ToeicQuestionId")
@@ -482,6 +495,15 @@ namespace EnglishService.Infrastructure.Migrations
                     b.HasOne("EnglishService.Core.ToeicAggregate.ToeicItem", null)
                         .WithMany("Questions")
                         .HasForeignKey("ToeicItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EnglishService.Core.ToeicAggregate.ToeicQuestionKnowledge", b =>
+                {
+                    b.HasOne("EnglishService.Core.ToeicAggregate.ToeicQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -35,6 +35,7 @@ public static class InfrastructureServiceExtensions
            .AddScoped<EnglishService.UseCases.Learning.ILearningService, LearningService>()
            .AddScoped<EnglishService.UseCases.Toeic.IToeicItemQueries, ToeicItemQueries>()
            .AddScoped<EnglishService.UseCases.Toeic.IToeicImportKeys, ToeicImportKeys>()
+           .AddScoped<EnglishService.UseCases.Toeic.IToeicKnowledgeLinks, ToeicKnowledgeLinks>()
            .AddScoped<EnglishService.UseCases.Knowledge.IListKnowledgeTopicsQueryService, ListKnowledgeTopicsQueryService>()
            ;
 

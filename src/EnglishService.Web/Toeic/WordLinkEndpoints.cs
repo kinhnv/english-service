@@ -63,3 +63,33 @@ public class TagToeicItems(IMediator m) : Endpoint<TagItemsRequest, IResult>
     return result.IsSuccess ? TypedResults.Ok(new TagItemsOut(result.Value)) : ToeicHttp.Problem(result);
   }
 }
+
+public class KnowledgeLinkIn
+{
+  public int ItemId { get; set; }
+  public int OrderIndex { get; set; }
+  /// <summary>knowledge-service ids (lessons) the question practises.</summary>
+  public int[] KnowledgeIds { get; set; } = [];
+}
+
+public class LinkKnowledgeRequest
+{
+  public int Part { get; set; }
+  public List<KnowledgeLinkIn> Links { get; set; } = [];
+}
+
+/// <summary>PUT /api/toeic/knowledge-links — set the knowledge-service lessons (e.g. grammar points) of many existing
+/// questions at once (replaces each listed question's links). All or nothing; knowledge ids are not checked here.</summary>
+public class LinkToeicKnowledge(IToeicKnowledgeLinks links) : Endpoint<LinkKnowledgeRequest, IResult>
+{
+  public override void Configure() { Put("/api/toeic/knowledge-links"); Tags("Toeic.Knowledge"); Summary(s => s.Summary = "Set the knowledge lessons of existing TOEIC questions (bulk)"); }
+
+  public override async Task<IResult> ExecuteAsync(LinkKnowledgeRequest r, CancellationToken ct)
+  {
+    if (!ToeicPart.TryFromValue(r.Part, out var part))
+      return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Part"] = ["Part must be 1–7."] });
+    var (updated, error) = await links.SetAsync(part, r.Links.Select(l => new ToeicKnowledgeLink(l.ItemId, l.OrderIndex, l.KnowledgeIds)).ToList(), ct);
+    return error is null ? TypedResults.Ok(new LinkWordsOut(updated))
+      : TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Links"] = [error] });
+  }
+}

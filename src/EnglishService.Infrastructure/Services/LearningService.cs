@@ -16,6 +16,8 @@ public class LearningService(AppDbContext _db) : ILearningService
       w.Id.Value, w.Word, w.WordType.Name, w.Pronunciation, w.VietnameseMeaning, w.RootWordId?.Value,
       w.Tags.Select(t => t.Tag.Name).Order().ToList())).ToList();
 
+    var knowledge = (await _db.ToeicQuestionKnowledges.AsNoTracking().ToListAsync(ct))
+      .GroupBy(k => k.QuestionId).ToDictionary(g => g.Key, g => (IReadOnlyList<int>)g.Select(k => k.KnowledgeId).Order().ToList());
     // Every part. Projected so the image/audio bytes stored on the item are not loaded: the PWA fetches them by URL.
     var toeic = (await _db.ToeicItems.AsNoTracking().AsSplitQuery()
       .OrderBy(i => i.Id)
@@ -33,7 +35,8 @@ public class LearningService(AppDbContext _db) : ILearningService
       .ToListAsync(ct))
       .Select(i => new LearningToeicItemDto(i.Id.Value, i.Part.Value, i.Title, i.Text, i.Explanation,
         i.Passages.Select(p => new LearningToeicPassageDto(p.Type.Name, p.Title, p.Text)).ToList(),
-        i.Questions.Select(q => new LearningToeicQuestionDto(q.Id.Value, q.Text, q.Explanation, q.Answers)).ToList(),
+        i.Questions.Select(q => new LearningToeicQuestionDto(q.Id.Value, q.Text, q.Explanation, q.Answers,
+          knowledge.TryGetValue(q.Id, out var k) ? k : [])).ToList(),
         i.HasImage, i.HasAudio))
       .ToList();
     return new LearningContentDto(dtos, toeic);

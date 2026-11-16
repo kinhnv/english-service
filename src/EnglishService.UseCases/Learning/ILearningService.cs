@@ -24,7 +24,9 @@ public record LearningToeicItemDto(int Id, int Part, string? Title, string? Text
 
 public record LearningToeicPassageDto(string Type, string? Title, string Text);
 
-public record LearningToeicQuestionDto(int Id, string? Text, string? Explanation, IReadOnlyList<LearningToeicAnswerDto> Answers);
+/// <param name="KnowledgeIds">knowledge-service lessons this question practises (e.g. its grammar point).</param>
+public record LearningToeicQuestionDto(int Id, string? Text, string? Explanation, IReadOnlyList<LearningToeicAnswerDto> Answers,
+  IReadOnlyList<int>? KnowledgeIds = null);
 
 public record LearningToeicAnswerDto(string Text, bool IsCorrect);
 
