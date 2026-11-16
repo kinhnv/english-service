@@ -9,24 +9,33 @@ public class LearningService(AppDbContext _db) : ILearningService
 {
   public async Task<LearningContentDto> GetContentAsync(CancellationToken ct)
   {
-    // ponytail: the whole dictionary and every reading item in one response (~100s of KB); add `?since=` if it grows.
+    // ponytail: the whole dictionary and every TOEIC item (text only) in one response (~100s of KB); add `?since=` if it grows.
     var words = await _db.DictionaryWords.AsNoTracking().Include(w => w.Tags).ThenInclude(t => t.Tag)
       .OrderBy(w => w.Word).ToListAsync(ct);
     var dtos = words.Select(w => new LearningWordDto(
       w.Id.Value, w.Word, w.WordType.Name, w.Pronunciation, w.VietnameseMeaning, w.RootWordId?.Value,
       w.Tags.Select(t => t.Tag.Name).Order().ToList())).ToList();
 
-    // Reading parts only: they are text, so the PWA can keep them offline (parts 1–4 need image/audio files).
-    var items = await _db.ToeicItems.AsNoTracking().AsSplitQuery()
-      .Where(i => i.Part == ToeicPart.Part5 || i.Part == ToeicPart.Part6 || i.Part == ToeicPart.Part7)
-      .Include(i => i.Passages).Include(i => i.Questions).ThenInclude(q => q.Answers)
-      .ToListAsync(ct);
-    var toeic = items.OrderBy(i => i.Id.Value).Select(i => new LearningToeicItemDto(
-      i.Id.Value, i.Part.Value, i.Title, i.Text, i.Explanation,
-      i.Passages.OrderBy(p => p.OrderIndex).Select(p => new LearningToeicPassageDto(p.Type.Name, p.Title, p.Text)).ToList(),
-      i.Questions.OrderBy(q => q.OrderIndex).Select(q => new LearningToeicQuestionDto(q.Id.Value, q.Text, q.Explanation,
-        q.Answers.OrderBy(a => a.OrderIndex).Select(a => new LearningToeicAnswerDto(a.Text, a.IsCorrect)).ToList())).ToList()
-    )).ToList();
+    // Every part. Projected so the image/audio bytes stored on the item are not loaded: the PWA fetches them by URL.
+    var toeic = (await _db.ToeicItems.AsNoTracking().AsSplitQuery()
+      .OrderBy(i => i.Id)
+      .Select(i => new
+      {
+        i.Id, i.Part, i.Title, i.Text, i.Explanation,
+        HasImage = i.Image != null, HasAudio = i.Audio != null,
+        Passages = i.Passages.OrderBy(p => p.OrderIndex).Select(p => new { p.Type, p.Title, p.Text }).ToList(),
+        Questions = i.Questions.OrderBy(q => q.OrderIndex).Select(q => new
+        {
+          q.Id, q.Text, q.Explanation,
+          Answers = q.Answers.OrderBy(a => a.OrderIndex).Select(a => new LearningToeicAnswerDto(a.Text, a.IsCorrect)).ToList(),
+        }).ToList(),
+      })
+      .ToListAsync(ct))
+      .Select(i => new LearningToeicItemDto(i.Id.Value, i.Part.Value, i.Title, i.Text, i.Explanation,
+        i.Passages.Select(p => new LearningToeicPassageDto(p.Type.Name, p.Title, p.Text)).ToList(),
+        i.Questions.Select(q => new LearningToeicQuestionDto(q.Id.Value, q.Text, q.Explanation, q.Answers)).ToList(),
+        i.HasImage, i.HasAudio))
+      .ToList();
     return new LearningContentDto(dtos, toeic);
   }
 

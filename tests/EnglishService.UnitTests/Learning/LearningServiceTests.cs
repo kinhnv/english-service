@@ -50,15 +50,15 @@ public class LearningServiceTests
         ToeicAnswerContent[] Answers(int correct) => [.. Enumerable.Range(0, 4).Select(i => new ToeicAnswerContent($"a{i}", i == correct))];
         var part5 = ToeicItem.Create(ToeicPart.Part5, new ToeicContent(null, null, null, null, "e",
             [], [new ToeicQuestionContent("He ___ there.", "qe", Answers(1), null)])).Value;
-        var part2 = ToeicItem.Create(ToeicPart.Part2, new ToeicContent(null, null, null, null, null,
+        var part2 = ToeicItem.Create(ToeicPart.Part2, new ToeicContent(null, null, null, new ToeicFile("audio/mpeg", [1, 2, 3]), null,
             [], [new ToeicQuestionContent("Where?", null, [.. Answers(0).Take(3)], null)])).Value;
         db.ToeicItems.AddRange(part5, part2);
         await db.SaveChangesAsync();
         var service = new LearningService(db);
 
         var content = await service.GetContentAsync(default);
-        var item = content.Toeic.ShouldHaveSingleItem(); // listening parts are left out
-        item.Part.ShouldBe(5);
+        content.Toeic.Select(i => (i.Part, i.HasAudio)).ShouldBe([(5, false), (2, true)]); // listening too, files by flag only
+        var item = content.Toeic[0];
         var q = item.Questions.ShouldHaveSingleItem();
         q.Text.ShouldBe("He ___ there.");
         q.Answers.Select(x => x.IsCorrect).ShouldBe([false, true, false, false]);

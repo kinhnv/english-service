@@ -14,10 +14,13 @@ public interface ILearningService
 
 public record LearningWordDto(int Id, string Word, string WordType, string? Pronunciation, string Meaning, int? RootWordId, IReadOnlyList<string> Tags);
 
-/// <summary>A TOEIC item of part 5, 6 or 7. Part 6: <see cref="Text"/> has 3 or 4 "_____" blanks, one per question (no question
-/// text). Part 7: <see cref="Passages"/>.</summary>
+/// <summary>A TOEIC item of any part. Parts 1–4 (listening): files are not inlined — <see cref="HasImage"/> /
+/// <see cref="HasAudio"/> say whether GET /api/toeic/{resource}/{Id}/image|audio has one; <see cref="Text"/> is the
+/// part 3/4 transcript (part 2's question is its only question's text). Part 6: <see cref="Text"/> has 3 or 4 "_____"
+/// blanks, one per question (no question text). Part 7: <see cref="Passages"/>.</summary>
 public record LearningToeicItemDto(int Id, int Part, string? Title, string? Text, string? Explanation,
-  IReadOnlyList<LearningToeicPassageDto> Passages, IReadOnlyList<LearningToeicQuestionDto> Questions);
+  IReadOnlyList<LearningToeicPassageDto> Passages, IReadOnlyList<LearningToeicQuestionDto> Questions,
+  bool HasImage = false, bool HasAudio = false);
 
 public record LearningToeicPassageDto(string Type, string? Title, string Text);
 
