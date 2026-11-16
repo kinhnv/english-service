@@ -25,12 +25,16 @@ public record LearningToeicItemDto(int Id, int Part, string? Title, string? Text
 public record LearningToeicPassageDto(string Type, string? Title, string Text);
 
 /// <param name="KnowledgeIds">knowledge-service lessons this question practises (e.g. its grammar point).</param>
+/// <param name="WordIds">Dictionary words linked to this question (its text, answers, passage): the PWA picks new words
+/// to learn from the questions the user has answered, and quotes the question as the word's example.</param>
 public record LearningToeicQuestionDto(int Id, string? Text, string? Explanation, IReadOnlyList<LearningToeicAnswerDto> Answers,
-  IReadOnlyList<int>? KnowledgeIds = null);
+  IReadOnlyList<int>? KnowledgeIds = null, IReadOnlyList<int>? WordIds = null);
 
 public record LearningToeicAnswerDto(string Text, bool IsCorrect);
 
-public record WordScoreDto(int WordId, int Score);
+/// <param name="UpdatedAt">When the score last changed (server time, UTC+7 without offset): the PWA schedules the next
+/// review from it (spaced repetition), so the schedule follows the user across devices.</param>
+public record WordScoreDto(int WordId, int Score, DateTime? UpdatedAt = null);
 
 public record WordScoreDelta(int WordId, int Delta);
 

@@ -29,13 +29,14 @@ public class LearningServiceTests
 
         var batch = Guid.NewGuid();
         var first = await service.SyncAsync(7, batch, [new(a, 1), new(a, 1), new(b, -1), new(999, 1)], [], default);
-        first.Words.ShouldBe([new WordScoreDto(a, 2), new WordScoreDto(b, -1)]);
+        first.Words.Select(w => (w.WordId, w.Score)).ShouldBe([(a, 2), (b, -1)]);
+        first.Words.ShouldAllBe(w => w.UpdatedAt != null); // the PWA schedules reviews from it
 
         // Retry of the same batch (client lost the answer): nothing added twice.
         (await service.SyncAsync(7, batch, [new(a, 1), new(a, 1), new(b, -1)], [], default)).Words.ShouldBe(first.Words);
 
         // A second device's batch adds up; another user is separate.
-        (await service.SyncAsync(7, Guid.NewGuid(), [new(a, -1)], [], default)).Words.ShouldBe([new WordScoreDto(a, 1), new WordScoreDto(b, -1)]);
+        (await service.SyncAsync(7, Guid.NewGuid(), [new(a, -1)], [], default)).Words.Select(w => (w.WordId, w.Score)).ShouldBe([(a, 1), (b, -1)]);
         (await service.SyncAsync(8, Guid.NewGuid(), [], [], default)).Words.ShouldBeEmpty();
 
         var content = await service.GetContentAsync(default);
@@ -48,8 +49,11 @@ public class LearningServiceTests
     {
         var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         ToeicAnswerContent[] Answers(int correct) => [.. Enumerable.Range(0, 4).Select(i => new ToeicAnswerContent($"a{i}", i == correct))];
+        var word = new DictionaryWord("there", WordType.Adverb, null, "ở đó");
+        db.DictionaryWords.Add(word);
+        await db.SaveChangesAsync();
         var part5 = ToeicItem.Create(ToeicPart.Part5, new ToeicContent(null, null, null, null, "e",
-            [], [new ToeicQuestionContent("He ___ there.", "qe", Answers(1), null)])).Value;
+            [], [new ToeicQuestionContent("He ___ there.", "qe", Answers(1), [word.Id.Value])])).Value;
         var part2 = ToeicItem.Create(ToeicPart.Part2, new ToeicContent(null, null, null, new ToeicFile("audio/mpeg", [1, 2, 3]), null,
             [], [new ToeicQuestionContent("Where?", null, [.. Answers(0).Take(3)], null)])).Value;
         db.ToeicItems.AddRange(part5, part2);
@@ -62,6 +66,7 @@ public class LearningServiceTests
         var q = item.Questions.ShouldHaveSingleItem();
         q.Text.ShouldBe("He ___ there.");
         q.Answers.Select(x => x.IsCorrect).ShouldBe([false, true, false, false]);
+        q.WordIds.ShouldBe([word.Id.Value]); // new words to learn come from answered questions
 
         var batch = Guid.NewGuid();
         var scores = await service.SyncAsync(7, batch, [], [new(q.Id, -1), new(q.Id, -1), new(999, 1)], default);

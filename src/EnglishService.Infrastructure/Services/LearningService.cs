@@ -30,13 +30,14 @@ public class LearningService(AppDbContext _db) : ILearningService
         {
           q.Id, q.Text, q.Explanation,
           Answers = q.Answers.OrderBy(a => a.OrderIndex).Select(a => new LearningToeicAnswerDto(a.Text, a.IsCorrect)).ToList(),
+          WordIds = q.Words.Select(w => w.DictionaryWordId).ToList(),
         }).ToList(),
       })
       .ToListAsync(ct))
       .Select(i => new LearningToeicItemDto(i.Id.Value, i.Part.Value, i.Title, i.Text, i.Explanation,
         i.Passages.Select(p => new LearningToeicPassageDto(p.Type.Name, p.Title, p.Text)).ToList(),
         i.Questions.Select(q => new LearningToeicQuestionDto(q.Id.Value, q.Text, q.Explanation, q.Answers,
-          knowledge.TryGetValue(q.Id, out var k) ? k : [])).ToList(),
+          knowledge.TryGetValue(q.Id, out var k) ? k : [], q.WordIds.Select(w => w.Value).Order().ToList())).ToList(),
         i.HasImage, i.HasAudio))
       .ToList();
     return new LearningContentDto(dtos, toeic);
@@ -93,7 +94,7 @@ public class LearningService(AppDbContext _db) : ILearningService
 
   private async Task<LearningScoresDto> ScoresAsync(int userId, CancellationToken ct) => new(
     await _db.WordScores.AsNoTracking().Where(s => s.UserId == userId)
-      .OrderBy(s => s.WordId).Select(s => new WordScoreDto(s.WordId.Value, s.Score)).ToListAsync(ct),
+      .OrderBy(s => s.WordId).Select(s => new WordScoreDto(s.WordId.Value, s.Score, s.UpdatedAt)).ToListAsync(ct),
     await _db.ToeicQuestionScores.AsNoTracking().Where(s => s.UserId == userId)
       .OrderBy(s => s.QuestionId).Select(s => new ToeicScoreDto(s.QuestionId.Value, s.Score)).ToListAsync(ct));
 }
