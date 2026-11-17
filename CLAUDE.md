@@ -41,6 +41,8 @@ import: 200 commits (key used up), 4xx rolls back (key kept). For scripts upload
 `PUT /api/toeic/knowledge-links {part, links:[{itemId, orderIndex, knowledgeIds}]}` links questions to knowledge-service
 lessons (table `ToeicQuestionKnowledges`, ids only, not replicated; the PWA gets them as `knowledgeIds` per question in app content).
 `PUT /api/toeic/item-tags {part, items:[{itemId, tagIds}]}` re-tags existing items in bulk (replaces, all or nothing).
+`PUT /api/toeic/explanations {part, explanations:[{itemId, orderIndex?, explanation}]}` sets explanations of existing
+items in bulk (no orderIndex = item level, used by parts 1, 2, 5; else that question; blank clears; all or nothing).
 Root words must exist, not be the word itself and not form a cycle (`Dictionary/RootWordRules`).
 
 **Learning scores** (`Infrastructure/Services/LearningService`): the PWA sends score **deltas** in a batch with a

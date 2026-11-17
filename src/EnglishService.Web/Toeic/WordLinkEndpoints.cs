@@ -93,3 +93,33 @@ public class LinkToeicKnowledge(IToeicKnowledgeLinks links) : Endpoint<LinkKnowl
       : TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Links"] = [error] });
   }
 }
+
+public class ExplanationIn
+{
+  public int ItemId { get; set; }
+  /// <summary>Position of the question in its item (0-based); omitted/null = the item's own explanation (parts 1, 2, 5).</summary>
+  public int? OrderIndex { get; set; }
+  /// <summary>Null or blank clears it.</summary>
+  public string? Explanation { get; set; }
+}
+
+public class SetExplanationsRequest
+{
+  public int Part { get; set; }
+  public List<ExplanationIn> Explanations { get; set; } = [];
+}
+
+/// <summary>PUT /api/toeic/explanations — set the explanations of many existing items/questions at once (only the listed
+/// ones change; content, files, words and tags untouched). All or nothing.</summary>
+public class SetToeicExplanations(IMediator m) : Endpoint<SetExplanationsRequest, IResult>
+{
+  public override void Configure() { Put("/api/toeic/explanations"); Tags("Toeic.Explanations"); Summary(s => s.Summary = "Set the explanations of existing TOEIC items/questions (bulk)"); }
+
+  public override async Task<IResult> ExecuteAsync(SetExplanationsRequest r, CancellationToken ct)
+  {
+    if (!ToeicPart.TryFromValue(r.Part, out var part))
+      return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Part"] = ["Part must be 1–7."] });
+    var result = await m.Send(new SetToeicExplanationsCommand(part, r.Explanations.Select(e => new ToeicExplanation(e.ItemId, e.OrderIndex, e.Explanation)).ToList()), ct);
+    return result.IsSuccess ? TypedResults.Ok(new LinkWordsOut(result.Value)) : ToeicHttp.Problem(result);
+  }
+}
