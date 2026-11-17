@@ -48,6 +48,9 @@ Root words must exist, not be the word itself and not form a cycle (`Dictionary/
 **Learning scores** (`Infrastructure/Services/LearningService`): the PWA sends score **deltas** in a batch with a
 client-made `batchId` (`entries` for words, `toeicEntries` for TOEIC questions); the batch row and the score changes
 commit in one `SaveChanges`, so a retried batch is applied once. `UserId` is the `X-User-Id` value (no user replica).
+The same batch carries `hardMarks [{itemId, line, marked}]` (listening script lines marked "can't hear", applied in order)
+→ table `ToeicHardLines(Id, UserId, ItemId, Line)`; the answer has all the user's `hardLines`. Lines are text, so an
+edited script leaves stale marks unmatched; deleting an item deletes its marks.
 Deleting a word/question deletes its scores. `GET /api/english/app/content` = all words + every TOEIC item, text only (parts 1–4 flag `hasImage`/`hasAudio`; files by URL).
 
 **API contract tests** (`tests/.../Api`, snapshots in `__snapshots__`) run the real app on SQL Server with the real

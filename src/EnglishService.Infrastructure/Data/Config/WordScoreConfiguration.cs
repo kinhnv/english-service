@@ -32,3 +32,15 @@ public class ScoreSyncBatchConfiguration : IEntityTypeConfiguration<ScoreSyncBat
     builder.Property(e => e.Id).ValueGeneratedNever();
   }
 }
+
+public class ToeicHardLineConfiguration : IEntityTypeConfiguration<ToeicHardLine>
+{
+  public void Configure(EntityTypeBuilder<ToeicHardLine> builder)
+  {
+    builder.HasKey(e => e.Id);
+    builder.Property(e => e.ItemId).HasVogenConversion().IsRequired();
+    builder.Property(e => e.Line).HasMaxLength(ToeicHardLine.MaxLength).IsRequired();
+    builder.HasIndex(e => new { e.UserId, e.ItemId });
+    builder.HasOne<ToeicItem>().WithMany().HasForeignKey(e => e.ItemId).OnDelete(DeleteBehavior.Cascade);
+  }
+}

@@ -130,6 +130,34 @@ namespace EnglishService.Infrastructure.Migrations
                     b.ToTable("ScoreSyncBatches");
                 });
 
+            modelBuilder.Entity("EnglishService.Core.LearningAggregate.ToeicHardLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Line")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("UserId", "ItemId");
+
+                    b.ToTable("ToeicHardLines");
+                });
+
             modelBuilder.Entity("EnglishService.Core.LearningAggregate.ToeicQuestionScore", b =>
                 {
                     b.Property<int>("UserId")
@@ -418,6 +446,15 @@ namespace EnglishService.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("EnglishService.Core.LearningAggregate.ToeicHardLine", b =>
+                {
+                    b.HasOne("EnglishService.Core.ToeicAggregate.ToeicItem", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EnglishService.Core.LearningAggregate.ToeicQuestionScore", b =>
