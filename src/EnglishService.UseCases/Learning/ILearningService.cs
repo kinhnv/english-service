@@ -6,11 +6,11 @@ public interface ILearningService
 {
   Task<LearningContentDto> GetContentAsync(CancellationToken ct);
 
-  /// <summary>Adds each delta to the user's score and applies each "can't hear" mark/unmark (in order) unless
-  /// <paramref name="batchId"/> was applied before (retry), then returns all the user's scores and marked lines.
+  /// <summary>Adds each delta to the user's score and applies each personal word tag/untag (in order) unless
+  /// <paramref name="batchId"/> was applied before (retry), then returns all the user's scores and word marks.
   /// Deltas and marks of words/questions/items deleted meanwhile are dropped.</summary>
   Task<LearningScoresDto> SyncAsync(int userId, Guid batchId, IReadOnlyList<WordScoreDelta> words,
-    IReadOnlyList<ToeicScoreDelta> toeic, IReadOnlyList<ToeicHardMark> hard, CancellationToken ct);
+    IReadOnlyList<ToeicScoreDelta> toeic, IReadOnlyList<WordMarkOp> marks, CancellationToken ct);
 }
 
 public record LearningWordDto(int Id, string Word, string WordType, string? Pronunciation, string Meaning, int? RootWordId, IReadOnlyList<string> Tags);
@@ -43,11 +43,11 @@ public record ToeicScoreDto(int QuestionId, int Score);
 
 public record ToeicScoreDelta(int QuestionId, int Delta);
 
-/// <summary>Mark (<paramref name="Marked"/> true) or unmark one script line of a listening item as "can't hear".</summary>
-public record ToeicHardMark(int ItemId, string Line, bool Marked);
+/// <summary>Put (<paramref name="Marked"/> true) or take off a personal tag ("hard" / "unknown") on a dictionary word.</summary>
+public record WordMarkOp(int WordId, string Tag, bool Marked);
 
-public record ToeicHardLineDto(int ItemId, string Line);
+public record WordMarkDto(int WordId, string Tag);
 
-public record LearningScoresDto(IReadOnlyList<WordScoreDto> Words, IReadOnlyList<ToeicScoreDto> Toeic, IReadOnlyList<ToeicHardLineDto> Hard);
+public record LearningScoresDto(IReadOnlyList<WordScoreDto> Words, IReadOnlyList<ToeicScoreDto> Toeic, IReadOnlyList<WordMarkDto> Marks);
 
 public record LearningContentDto(IReadOnlyList<LearningWordDto> Words, IReadOnlyList<LearningToeicItemDto> Toeic);

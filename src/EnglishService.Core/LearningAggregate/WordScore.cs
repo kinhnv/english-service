@@ -72,24 +72,24 @@ public class ScoreSyncBatch
   }
 }
 
-/// <summary>A line of a listening item's script (part 1–4: a statement, a part 2 question/response or a transcript
-/// sentence) that the user marked "can't hear" in the learning PWA, to practise it again. Stored as the line's text,
-/// so an edited script leaves stale marks unmatched instead of moving them. A deleted item deletes its marks.</summary>
-public class ToeicHardLine
+/// <summary>A personal tag one user put on a dictionary word in the learning PWA, from a listening script:
+/// "hard" (can't hear it) or "unknown" (doesn't know it). The PWA shows them as tags, so the usual word practice
+/// can pick them. A deleted word deletes its marks.</summary>
+public class WordMark
 {
-  public const int MaxLength = 2000;
+  public static readonly string[] Tags = ["hard", "unknown"];
 
   public int Id { get; private set; }
   public int UserId { get; private set; }
-  public ToeicItemId ItemId { get; private set; }
-  public string Line { get; private set; } = "";
+  public DictionaryWordId WordId { get; private set; }
+  public string Tag { get; private set; } = "";
 
-  private ToeicHardLine() { }
+  private WordMark() { }
 
-  public ToeicHardLine(int userId, ToeicItemId itemId, string line)
+  public WordMark(int userId, DictionaryWordId wordId, string tag)
   {
     UserId = userId;
-    ItemId = itemId;
-    Line = line;
+    WordId = wordId;
+    Tag = tag;
   }
 }

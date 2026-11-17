@@ -130,34 +130,6 @@ namespace EnglishService.Infrastructure.Migrations
                     b.ToTable("ScoreSyncBatches");
                 });
 
-            modelBuilder.Entity("EnglishService.Core.LearningAggregate.ToeicHardLine", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ItemId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Line")
-                        .IsRequired()
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ItemId");
-
-                    b.HasIndex("UserId", "ItemId");
-
-                    b.ToTable("ToeicHardLines");
-                });
-
             modelBuilder.Entity("EnglishService.Core.LearningAggregate.ToeicQuestionScore", b =>
                 {
                     b.Property<int>("UserId")
@@ -177,6 +149,35 @@ namespace EnglishService.Infrastructure.Migrations
                     b.HasIndex("QuestionId");
 
                     b.ToTable("ToeicQuestionScores");
+                });
+
+            modelBuilder.Entity("EnglishService.Core.LearningAggregate.WordMark", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Tag")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WordId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WordId");
+
+                    b.HasIndex("UserId", "WordId", "Tag")
+                        .IsUnique();
+
+                    b.ToTable("WordMarks");
                 });
 
             modelBuilder.Entity("EnglishService.Core.LearningAggregate.WordScore", b =>
@@ -448,20 +449,20 @@ namespace EnglishService.Infrastructure.Migrations
                     b.Navigation("Tag");
                 });
 
-            modelBuilder.Entity("EnglishService.Core.LearningAggregate.ToeicHardLine", b =>
-                {
-                    b.HasOne("EnglishService.Core.ToeicAggregate.ToeicItem", null)
-                        .WithMany()
-                        .HasForeignKey("ItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("EnglishService.Core.LearningAggregate.ToeicQuestionScore", b =>
                 {
                     b.HasOne("EnglishService.Core.ToeicAggregate.ToeicQuestion", null)
                         .WithMany()
                         .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EnglishService.Core.LearningAggregate.WordMark", b =>
+                {
+                    b.HasOne("EnglishService.Core.DictionaryWordAggregate.DictionaryWord", null)
+                        .WithMany()
+                        .HasForeignKey("WordId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

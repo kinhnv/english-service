@@ -21,8 +21,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
   public DbSet<WordScore> WordScores => Set<WordScore>();
   public DbSet<ToeicQuestionScore> ToeicQuestionScores => Set<ToeicQuestionScore>();
   public DbSet<ScoreSyncBatch> ScoreSyncBatches => Set<ScoreSyncBatch>();
-  /// <summary>Listening script lines each user marked "can't hear".</summary>
-  public DbSet<ToeicHardLine> ToeicHardLines => Set<ToeicHardLine>();
+  /// <summary>Personal tags ("hard" to hear / "unknown") each user put on dictionary words.</summary>
+  public DbSet<WordMark> WordMarks => Set<WordMark>();
 
   /// <summary>TOEIC items of every part (questions, answers, passages, tag and knowledge links are owned by them).</summary>
   public DbSet<ToeicItem> ToeicItems => Set<ToeicItem>();

@@ -76,25 +76,24 @@ public class LearningServiceTests
     }
 
     [Fact]
-    public async Task HardLines_MarkUnmarkInOrder_OncePerBatch_PerUser()
+    public async Task WordMarks_InOrder_OncePerBatch_PerUser()
     {
         var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
-        var part2 = ToeicItem.Create(ToeicPart.Part2, new ToeicContent(null, null, null, new ToeicFile("audio/mpeg", [1]), null,
-            [], [new ToeicQuestionContent("Where?", null, [new("Here.", true), new("No.", false), new("Yes.", false)], null)])).Value;
-        db.ToeicItems.Add(part2);
+        var word = new DictionaryWord("meeting", WordType.Noun, null, "cuộc họp");
+        db.DictionaryWords.Add(word);
         await db.SaveChangesAsync();
         var service = new LearningService(db);
-        int id = part2.Id.Value;
+        int id = word.Id.Value;
 
         var batch = Guid.NewGuid();
         var first = await service.SyncAsync(7, batch, [], [],
-            [new(id, "Where?", true), new(id, "No.", true), new(id, "No.", false), new(id, "Here.", true), new(id, "Here.", true), new(999, "x", true)], default);
-        first.Hard.ShouldBe([new ToeicHardLineDto(id, "Where?"), new ToeicHardLineDto(id, "Here.")]);
+            [new(id, "hard", true), new(id, "unknown", true), new(id, "unknown", false), new(id, "hard", true), new(999, "hard", true)], default);
+        first.Marks.ShouldBe([new WordMarkDto(id, "hard")]);
 
-        // A retried batch is not applied again (it would re-mark a line unmarked meanwhile on another device).
-        await service.SyncAsync(7, Guid.NewGuid(), [], [], [new(id, "Where?", false)], default);
-        (await service.SyncAsync(7, batch, [], [], [new(id, "Where?", true)], default)).Hard.ShouldBe([new ToeicHardLineDto(id, "Here.")]);
-        (await service.SyncAsync(8, Guid.NewGuid(), [], [], [], default)).Hard.ShouldBeEmpty();
+        // A retried batch is not applied again (it would re-mark a word unmarked meanwhile on another device).
+        await service.SyncAsync(7, Guid.NewGuid(), [], [], [new(id, "hard", false)], default);
+        (await service.SyncAsync(7, batch, [], [], [new(id, "hard", true)], default)).Marks.ShouldBeEmpty();
+        (await service.SyncAsync(8, Guid.NewGuid(), [], [], [], default)).Marks.ShouldBeEmpty();
     }
 
     private class LearningWordComparer : IEqualityComparer<LearningWordDto>

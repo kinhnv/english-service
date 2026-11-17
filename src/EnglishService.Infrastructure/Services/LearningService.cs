@@ -44,12 +44,12 @@ public class LearningService(AppDbContext _db) : ILearningService
   }
 
   public async Task<LearningScoresDto> SyncAsync(int userId, Guid batchId, IReadOnlyList<WordScoreDelta> words,
-    IReadOnlyList<ToeicScoreDelta> toeic, IReadOnlyList<ToeicHardMark> hard, CancellationToken ct)
+    IReadOnlyList<ToeicScoreDelta> toeic, IReadOnlyList<WordMarkOp> marks, CancellationToken ct)
   {
     var wordSums = Sums(words.Select(d => (d.WordId, d.Delta)));
     var toeicSums = Sums(toeic.Select(d => (d.QuestionId, d.Delta)));
     // Nothing to add (a plain read) or a retry of a batch already applied: just answer the scores.
-    if ((wordSums.Count == 0 && toeicSums.Count == 0 && hard.Count == 0) || await _db.ScoreSyncBatches.AnyAsync(b => b.Id == batchId, ct))
+    if ((wordSums.Count == 0 && toeicSums.Count == 0 && marks.Count == 0) || await _db.ScoreSyncBatches.AnyAsync(b => b.Id == batchId, ct))
       return await ScoresAsync(userId, ct);
 
     var now = DateTime.UtcNow.AddHours(7);
@@ -74,24 +74,24 @@ public class LearningService(AppDbContext _db) : ILearningService
       score.Add(toeicSums[id.Value], now);
     }
 
-    // Marks in order (a later op on the same line wins), against the user's stored lines of those items.
-    var itemIds = hard.Select(h => h.ItemId).Where(id => id > 0).Distinct().Select(ToeicItemId.From).ToList();
-    var existingItems = (await _db.ToeicItems.Where(i => itemIds.Contains(i.Id)).Select(i => i.Id).ToListAsync(ct)).ToHashSet();
-    var storedLines = await _db.ToeicHardLines.Where(l => l.UserId == userId && itemIds.Contains(l.ItemId)).ToListAsync(ct);
-    foreach (var mark in hard.Where(h => h.ItemId > 0 && existingItems.Contains(ToeicItemId.From(h.ItemId))))
+    // Marks in order (a later op on the same word and tag wins), against the user's stored marks of those words.
+    var markWordIds = marks.Select(m => m.WordId).Where(id => id > 0).Distinct().Select(DictionaryWordId.From).ToList();
+    var markWords = (await _db.DictionaryWords.Where(w => markWordIds.Contains(w.Id)).Select(w => w.Id).ToListAsync(ct)).ToHashSet();
+    var stored = await _db.WordMarks.Where(m => m.UserId == userId && markWordIds.Contains(m.WordId)).ToListAsync(ct);
+    foreach (var op in marks.Where(m => m.WordId > 0 && markWords.Contains(DictionaryWordId.From(m.WordId))))
     {
-      var itemId = ToeicItemId.From(mark.ItemId);
-      var stored = storedLines.FirstOrDefault(l => l.ItemId == itemId && l.Line == mark.Line);
-      if (mark.Marked && stored is null)
+      var wordId = DictionaryWordId.From(op.WordId);
+      var found = stored.FirstOrDefault(m => m.WordId == wordId && m.Tag == op.Tag);
+      if (op.Marked && found is null)
       {
-        var line = new ToeicHardLine(userId, itemId, mark.Line);
-        storedLines.Add(line);
-        _db.ToeicHardLines.Add(line);
+        var added = new WordMark(userId, wordId, op.Tag);
+        stored.Add(added);
+        _db.WordMarks.Add(added);
       }
-      else if (!mark.Marked && stored is not null)
+      else if (!op.Marked && found is not null)
       {
-        storedLines.Remove(stored);
-        _db.ToeicHardLines.Remove(stored);
+        stored.Remove(found);
+        _db.WordMarks.Remove(found);
       }
     }
 
@@ -118,6 +118,6 @@ public class LearningService(AppDbContext _db) : ILearningService
       .OrderBy(s => s.WordId).Select(s => new WordScoreDto(s.WordId.Value, s.Score, s.UpdatedAt)).ToListAsync(ct),
     await _db.ToeicQuestionScores.AsNoTracking().Where(s => s.UserId == userId)
       .OrderBy(s => s.QuestionId).Select(s => new ToeicScoreDto(s.QuestionId.Value, s.Score)).ToListAsync(ct),
-    await _db.ToeicHardLines.AsNoTracking().Where(l => l.UserId == userId)
-      .OrderBy(l => l.ItemId).ThenBy(l => l.Id).Select(l => new ToeicHardLineDto(l.ItemId.Value, l.Line)).ToListAsync(ct));
+    await _db.WordMarks.AsNoTracking().Where(m => m.UserId == userId)
+      .OrderBy(m => m.WordId).ThenBy(m => m.Id).Select(m => new WordMarkDto(m.WordId.Value, m.Tag)).ToListAsync(ct));
 }

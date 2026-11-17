@@ -33,14 +33,14 @@ public class ScoreSyncBatchConfiguration : IEntityTypeConfiguration<ScoreSyncBat
   }
 }
 
-public class ToeicHardLineConfiguration : IEntityTypeConfiguration<ToeicHardLine>
+public class WordMarkConfiguration : IEntityTypeConfiguration<WordMark>
 {
-  public void Configure(EntityTypeBuilder<ToeicHardLine> builder)
+  public void Configure(EntityTypeBuilder<WordMark> builder)
   {
     builder.HasKey(e => e.Id);
-    builder.Property(e => e.ItemId).HasVogenConversion().IsRequired();
-    builder.Property(e => e.Line).HasMaxLength(ToeicHardLine.MaxLength).IsRequired();
-    builder.HasIndex(e => new { e.UserId, e.ItemId });
-    builder.HasOne<ToeicItem>().WithMany().HasForeignKey(e => e.ItemId).OnDelete(DeleteBehavior.Cascade);
+    builder.Property(e => e.WordId).HasVogenConversion().IsRequired();
+    builder.Property(e => e.Tag).HasMaxLength(10).IsRequired();
+    builder.HasIndex(e => new { e.UserId, e.WordId, e.Tag }).IsUnique();
+    builder.HasOne<DictionaryWord>().WithMany().HasForeignKey(e => e.WordId).OnDelete(DeleteBehavior.Cascade);
   }
 }
