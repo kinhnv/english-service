@@ -1,6 +1,6 @@
 namespace EnglishService.UseCases;
 
-public record TagSummaryDto(int Id, string Name, int QuestionCount);
+public record TagSummaryDto(int Id, string Name, int QuestionCount, int WordCount);
 
 public interface IListTagsQueryService
 {
