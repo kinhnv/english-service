@@ -25,6 +25,7 @@ public class LearningService(AppDbContext _db) : ILearningService
       {
         i.Id, i.Part, i.Title, i.Text, i.Explanation,
         HasImage = i.Image != null, HasAudio = i.Audio != null,
+        Tags = i.Tags.Select(t => t.Tag!.Name).OrderBy(n => n).ToList(),
         Passages = i.Passages.OrderBy(p => p.OrderIndex).Select(p => new { p.Type, p.Title, p.Text }).ToList(),
         Questions = i.Questions.OrderBy(q => q.OrderIndex).Select(q => new
         {
@@ -38,7 +39,7 @@ public class LearningService(AppDbContext _db) : ILearningService
         i.Passages.Select(p => new LearningToeicPassageDto(p.Type.Name, p.Title, p.Text)).ToList(),
         i.Questions.Select(q => new LearningToeicQuestionDto(q.Id.Value, q.Text, q.Explanation, q.Answers,
           knowledge.TryGetValue(q.Id, out var k) ? k : [], q.WordIds.Select(w => w.Value).Order().ToList())).ToList(),
-        i.HasImage, i.HasAudio))
+        i.HasImage, i.HasAudio, i.Tags))
       .ToList();
     return new LearningContentDto(dtos, toeic);
   }

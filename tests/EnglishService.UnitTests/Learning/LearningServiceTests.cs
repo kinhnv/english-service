@@ -51,11 +51,14 @@ public class LearningServiceTests
         ToeicAnswerContent[] Answers(int correct) => [.. Enumerable.Range(0, 4).Select(i => new ToeicAnswerContent($"a{i}", i == correct))];
         var word = new DictionaryWord("there", WordType.Adverb, null, "ở đó");
         db.DictionaryWords.Add(word);
+        var test = new Tag("Test 01");
+        db.Tags.Add(test);
         await db.SaveChangesAsync();
         var part5 = ToeicItem.Create(ToeicPart.Part5, new ToeicContent(null, null, null, null, "e",
             [], [new ToeicQuestionContent("He ___ there.", "qe", Answers(1), [word.Id.Value])])).Value;
         var part2 = ToeicItem.Create(ToeicPart.Part2, new ToeicContent(null, null, null, new ToeicFile("audio/mpeg", [1, 2, 3]), null,
             [], [new ToeicQuestionContent("Where?", null, [.. Answers(0).Take(3)], null)])).Value;
+        part5.SetTags([test.Id]);
         db.ToeicItems.AddRange(part5, part2);
         await db.SaveChangesAsync();
         var service = new LearningService(db);
@@ -63,6 +66,7 @@ public class LearningServiceTests
         var content = await service.GetContentAsync(default);
         content.Toeic.Select(i => (i.Part, i.HasAudio)).ShouldBe([(5, false), (2, true)]); // listening too, files by flag only
         var item = content.Toeic[0];
+        item.Tags.ShouldBe(["Test 01"]); // the PWA groups a full test by its tags
         var q = item.Questions.ShouldHaveSingleItem();
         q.Text.ShouldBe("He ___ there.");
         q.Answers.Select(x => x.IsCorrect).ShouldBe([false, true, false, false]);
